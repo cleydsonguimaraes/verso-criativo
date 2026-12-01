@@ -2,7 +2,7 @@
  * CONFIGURAÇÕES PRINCIPAIS DA LOJA - VERSO CRIATIVO
  */
 const CONFIG = {
-  whatsappNumero: "5581999999999",
+  whatsappNumero: "5581988509655",
   nomeLoja: "Verso Criativo",
   dominio: "versocriativo.com.br",
   chaveStorage: "verso_criativo_carrinho_v1",
