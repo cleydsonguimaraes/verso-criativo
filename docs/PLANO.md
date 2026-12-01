@@ -80,7 +80,7 @@ Observação: o repositório está com **GitHub Pages ativado**. Se não for usa
 
 ### O que precisamos que o site estático não faz
 
-Login, pedidos guardados, pagamento confirmado automaticamente, painel admin. Tudo isso exige **banco de dados** e **código rodando num servidor** (para guardar as chaves do Mercado Pago com segurança e receber a confirmação de pagamento).
+Login, pedidos guardados, pagamento confirmado automaticamente, painel admin. Tudo isso exige **banco de dados** e **código rodando num servidor** (para guardar a chave da InfinitePay com segurança e receber a confirmação de pagamento).
 
 ### Opções avaliadas
 
@@ -138,7 +138,7 @@ Sugestão de marco: **etapas 0 e 1 já colocam o site atual vendendo pelo WhatsA
 
 ## 5. Riscos e cuidados
 
-- **Repositório público**: qualquer pessoa vê o código. Nunca colocar senhas, tokens do Mercado Pago ou chave secreta do Supabase no repositório; usar Secrets do GitHub e variáveis das funções. (A chave "anon" do Supabase pode ficar no front, protegida por regras de acesso no banco.) Se preferir, o repositório pode ser tornado privado; nesse caso o Git da Hostinger precisa de uma "deploy key".
+- **Repositório público**: qualquer pessoa vê o código. Nunca colocar senhas, a API key da InfinitePay ou chave secreta do Supabase no repositório; usar Secrets do GitHub e variáveis das funções. (A chave "anon" do Supabase pode ficar no front, protegida por regras de acesso no banco.) Se preferir, o repositório pode ser tornado privado; nesse caso o Git da Hostinger precisa de uma "deploy key".
 - **LGPD**: com login e pedidos, o site vai guardar dados pessoais. Precisaremos de Política de Privacidade, Termos de Uso e consentimento para comunicações.
 - **Preço no navegador**: hoje o total é calculado no navegador. No checkout real o preço sempre será recalculado no servidor, para ninguém alterar o valor.
 - **Arquivos dos clientes** (fotos, logos) precisam ficar em área privada, visível só para o cliente e o admin.
