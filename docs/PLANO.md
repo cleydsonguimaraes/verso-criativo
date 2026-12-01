@@ -42,7 +42,7 @@ data/produtos.json    catálogo
 
 ### Problemas encontrados (pequenos, mas valem correção)
 
-1. **Número do WhatsApp é fictício**: `CONFIG.whatsappNumero = "5581999999999"` em `app.js`. Hoje os pedidos do site **não chegam a ninguém**. É a correção mais urgente.
+1. **Número do WhatsApp é fictício**: `CONFIG.whatsappNumero = "5581999999999"` em `app.js`. Hoje os pedidos do site **não chegam a ninguém**. É a correção mais urgente. Número real informado: `5581988509655` (81 98850-9655).
 2. O `index.html` aponta para `assets/css/styles.css`, mas o arquivo se chama `style.css` (sem o "s"). O CSS não carrega; o site só funciona porque parte dos estilos está repetida no próprio HTML (e a fonte Plus Jakarta Sans não é aplicada).
 3. Links de Instagram, TikTok e Facebook apontam para as páginas iniciais das redes, não para os perfis da loja.
 4. O Tailwind por CDN é feito para testes e o próprio Tailwind não recomenda usá-lo em produção (é mais lento e mostra aviso no console). `lucide@latest` também pode mudar sozinho e quebrar ícones.
@@ -101,8 +101,8 @@ Cliente ──► versocriativo.com.br (Hostinger, arquivos estáticos)
                 ├─► Supabase Auth      (login de clientes e admin)
                 ├─► Supabase Postgres  (produtos, pedidos, clientes)
                 ├─► Supabase Storage   (fotos de produtos, logos/fotos enviadas pelos clientes)
-                └─► Edge Functions ──► Mercado Pago (cria pagamento Pix/cartão)
-                                   ◄── webhook (pagamento aprovado → pedido "pago")
+                └─► Edge Functions ──► InfinitePay Checkout (cria link Pix/cartão)
+                                   ◄── webhook + payment_check (pagamento confirmado → pedido "pago")
 ```
 
 ### Tabelas principais (primeira versão)
@@ -112,7 +112,7 @@ Cliente ──► versocriativo.com.br (Hostinger, arquivos estáticos)
 - `clientes` (nome, WhatsApp, e-mail, endereço, origem, observações do CRM)
 - `pedidos` (cliente, status, total, frete, data do evento, forma de pagamento)
 - `itens_pedido` (produto, quantidade, acabamento, briefing, arquivos)
-- `pagamentos` (id no Mercado Pago, status, valor, data)
+- `pagamentos` (order_nsu, transaction_nsu, slug e recibo da InfinitePay, método, parcelas, valor, data)
 
 Status do pedido: `aguardando pagamento → pago → arte em criação → arte aprovada → em produção → enviado/retirada → entregue` (+ `cancelado`).
 
@@ -129,7 +129,7 @@ Cada etapa vira uma branch e um Pull Request próprio, revisado antes do merge.
 | 4 | **Painel admin – produtos** | Área `/admin` com login: cadastrar/editar produtos, fotos, preços, ativar/desativar | E-mail(s) de quem será administrador |
 | 5 | **Login de clientes** | Cadastro/entrada por e-mail (e Google, opcional) | Decidir se comprar exige conta |
 | 6 | **Carrinho no servidor + checkout** | Carrinho ligado ao cliente, endereço, frete/retirada, pedido gravado no banco | Regras de frete e retirada |
-| 7 | **Pagamento** | Mercado Pago (Pix + cartão), confirmação automática por webhook | Conta Mercado Pago, credenciais de produção |
+| 7 | **Pagamento** | Checkout Integrado InfinitePay (Pix + cartão até 12x), confirmação automática por webhook + `payment_check` | InfiniteTag e uma API key da conta PJ |
 | 8 | **Minhas compras** | Cliente vê pedidos, status, aprova a arte e envia arquivos | — |
 | 9 | **Admin – pedidos e CRM** | Lista de pedidos com status, ficha do cliente, histórico, anotações, filtros, exportação | Quais informações acompanhar dos clientes |
 | 10 | **Extras** | E-mails/WhatsApp automáticos de status, cupons, relatórios de vendas, SEO, páginas por categoria | Prioridades |
@@ -142,16 +142,71 @@ Sugestão de marco: **etapas 0 e 1 já colocam o site atual vendendo pelo WhatsA
 - **LGPD**: com login e pedidos, o site vai guardar dados pessoais. Precisaremos de Política de Privacidade, Termos de Uso e consentimento para comunicações.
 - **Preço no navegador**: hoje o total é calculado no navegador. No checkout real o preço sempre será recalculado no servidor, para ninguém alterar o valor.
 - **Arquivos dos clientes** (fotos, logos) precisam ficar em área privada, visível só para o cliente e o admin.
-- **Plano da Hostinger**: o plano exato muda pouco na opção 1, mas importa para outras opções (Node.js só existe em alguns planos).
+- **Plano da Hostinger**: informado como "Unlimited" (hospedagem compartilhada). A opção 1 funciona nele sem mudanças, porque a Hostinger só serve os arquivos estáticos.
 - **Dependência do Supabase**: se um dia quiser sair, o banco é Postgres padrão e pode ser exportado.
 
 ## 6. Decisões que precisam de você
 
-1. **Qual o plano da Hostinger** (Premium, Business, Cloud, VPS)?
+Já respondidas: WhatsApp `81 98850-9655`; Hostinger plano Unlimited; pagamento continua na InfinitePay (ver seção 7).
+
+1. ~~Plano da Hostinger~~ (respondido)
 2. **Arquitetura**: seguir com Hostinger + Supabase (recomendado) ou outra opção da tabela?
-3. **Pagamento**: trocar a InfinitePay pelo Mercado Pago no checkout automático, ou manter InfinitePay (que tem menos recursos de integração automática)? Dá para manter a InfinitePay para vendas manuais pelo WhatsApp.
+3. ~~Pagamento~~ (respondido: InfinitePay)
 4. **Comprar exige conta** ou pode comprar como visitante?
 5. **WhatsApp continua** como canal principal de atendimento (aprovação de arte), mesmo com checkout no site?
 6. **Lista real de categorias** a exibir (incluir Casamentos, Professores e Escolas como departamentos?).
 7. **Frete**: Correios/Melhor Envio, entrega local, retirada? Em qual cidade?
 8. **Repositório público ou privado**?
+
+## 7. Pagamento: InfinitePay (recomendado) x Mercado Pago
+
+> Pesquisa feita em 01/12/2026. Taxas mudam com frequência: confira em infinitepay.io/taxas e mercadopago.com.br/costs-section antes de decidir.
+
+### Resposta curta
+
+**Dá para automatizar com a InfinitePay, e a recomendação é ficar com ela.** Você já tem conta PJ, maquininha e histórico; o Pix sai de graça; e o cartão em 1 dia útil custa menos que no Mercado Pago. A sugestão anterior de trocar não se justifica.
+
+### Como funciona a integração com a InfinitePay (Checkout Integrado)
+
+Fonte: [central de ajuda](https://ajuda.infinitepay.io/pt-BR/articles/10766888-como-usar-o-checkout-integrado-da-infinitepay), [página do Checkout](https://www.infinitepay.io/checkout) e [guia de integração](https://www.infinitepay.io/blog/integracao-infinitepay).
+
+1. Cliente fecha o pedido no site → o pedido é gravado no banco como "aguardando pagamento".
+2. Uma função no servidor (Supabase Edge Function) chama `POST https://api.checkout.infinitepay.io/links` com a InfiniteTag (`handle`), os itens (preço em centavos), o número do pedido (`order_nsu`), `redirect_url` e o endereço do webhook. A resposta traz a `url` do pagamento.
+3. Cliente paga na tela da InfinitePay (Pix com QR Code ou cartão até 12x, Apple/Google Pay) e volta para o site.
+4. A InfinitePay avisa o site pelo webhook. Como **o webhook não tem assinatura**, o servidor confirma chamando `POST https://api.checkout.infinitepay.io/payment_check`; só com `paid: true` o pedido vira "pago".
+
+Sem contrato, mensalidade ou aprovação manual. A API key (começa com `inchk_`) é opcional, mas recomendada: libera opções como limitar parcelas sem juros, desconto no Pix, validade do link e escolher Pix/cartão. Ela fica só no servidor, nunca no repositório.
+
+**Limitações da InfinitePay** (vale saber):
+- Não há ambiente de testes (sandbox): o teste é um Pix real de R$ 1,00 e estorno pelo app.
+- Estorno só pelo app, não pela API.
+- Não existe checkout transparente (o cliente sempre paga na tela da InfinitePay) nem cobrança recorrente.
+- Webhook sem assinatura, resolvido com a dupla checagem pelo `payment_check`.
+- Débito online não aparece como opção.
+
+### Comparação de taxas (venda online, cartão e Pix)
+
+| | InfinitePay (Checkout/Link) | Mercado Pago (Checkout Pro/link) |
+|---|---|---|
+| Pix | **0%** | 0,99% |
+| Crédito à vista, na hora | 5,49% | 4,98% |
+| Crédito à vista, 1 dia útil | **4,20%** | — |
+| Crédito à vista, 14 dias | — | 4,49% |
+| Crédito à vista, 30 dias | — | 3,99% |
+| Crédito 12x (D+1 / na hora) | 16,66% / 18,29% | parcelado com juros repassados ao cliente (tabela própria) |
+| Acima de R$ 20 mil/mês, sem antecipação | 2,29% a 2,89% à vista | — |
+| Mensalidade | Não | Não |
+
+Fontes: tabela da [página do Link de Pagamento InfinitePay](https://www.infinitepay.io/link-de-pagamento) (o Checkout usa as mesmas taxas de cartão); taxas do Mercado Pago segundo [Gimeven, 14/11/2026](https://gimeven.com.br/blog/gateway-de-pagamento), que cita a tabela oficial. A página oficial de taxas do Mercado Pago não pôde ser lida nesta pesquisa.
+
+Leitura honesta: o Mercado Pago só fica mais barato no cartão se você aceitar esperar 30 dias. Em papelaria personalizada boa parte das vendas tende a ser Pix, onde a InfinitePay não cobra nada.
+
+### Onde o Mercado Pago é melhor
+
+- Ambiente de testes completo, webhooks assinados e SDKs oficiais: integração mais tranquila.
+- Checkout transparente (pagar sem sair do site), estorno e assinaturas pela API.
+- Marca muito conhecida, o que pode dar confiança a clientes novos.
+
+### Decisão
+
+Integrar a **InfinitePay** na etapa 7 do roadmap. O código fica isolado num "módulo de pagamento", então trocar ou somar o Mercado Pago depois é viável sem refazer o site.
