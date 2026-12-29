@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Verso Criativo - Vendas do Mercado Livre",
+  "description": "Envia as vendas de afiliado da página de Métricas para o CRM da Verso Criativo.",
+  "version": "1.0.0",
+  "minimum_chrome_version": "116",
+  "permissions": ["storage"],
+  "host_permissions": ["https://aspqpcoemlbtrsazlmef.supabase.co/*"],
+  "background": { "service_worker": "fundo.js" },
+  "action": { "default_popup": "popup.html", "default_title": "Vendas do Mercado Livre" },
+  "content_scripts": [
+    {
+      "matches": ["https://www.mercadolivre.com.br/afiliados/dashboard*"],
+      "js": ["leitor.js", "conteudo.js"]
+    }
+  ]
+}

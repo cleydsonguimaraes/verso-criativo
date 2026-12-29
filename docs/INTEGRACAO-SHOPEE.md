@@ -5,7 +5,7 @@ quais pedidos existem nos últimos 85 dias e atualiza o banco do CRM (Supabase).
 Ela substitui o AppScript que preenche a planilha.
 
 - **Pedido novo** entra; **pedido que mudou** (concluído, cancelado) é atualizado. Nada é apagado.
-- `pago_em` (dia em que o dinheiro caiu) é só para o Mercado Livre, lançado à mão. Na Shopee as faturas são calculadas.
+- `pago_em` (dia em que o dinheiro caiu) é reservada para o Mercado Livre. Na Shopee as faturas são calculadas.
 - Cada execução deixa uma linha em `sincronizacoes`, com o erro se houver. O painel
   pode usar isso para avisar quando a sincronização parar.
 - Só pessoas na tabela `administradores` leem os dados.
