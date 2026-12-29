@@ -5,7 +5,7 @@ quais pedidos existem nos últimos 85 dias e atualiza o banco do CRM (Supabase).
 Ela substitui o AppScript que preenche a planilha.
 
 - **Pedido novo** entra; **pedido que mudou** (concluído, cancelado) é atualizado. Nada é apagado.
-- `pago_em` (dia em que o dinheiro caiu) é preenchido ao registrar a fatura, e a sincronização nunca altera.
+- `pago_em` (dia em que o dinheiro caiu) é só para o Mercado Livre, lançado à mão. Na Shopee as faturas são calculadas.
 - Cada execução deixa uma linha em `sincronizacoes`, com o erro se houver. O painel
   pode usar isso para avisar quando a sincronização parar.
 - Só pessoas na tabela `administradores` leem os dados.
@@ -33,14 +33,14 @@ Pedidos com mais de 85 dias não vêm pela API: precisam ser importados da plani
 
 ## Como os pedidos viram fatura
 
-A API lista pedidos, não faturas. A fatura de cada mês reúne os pedidos **concluídos** até o
-último dia dele (a Shopee valida no dia seguinte à conclusão). O que não chega a R$ 10
-fica para o mês seguinte. O valor pago vem menor que a soma das comissões: conferindo faturas reais, o
-desconto equivale a 11% da parte `comissao_shopee` de cada item. Essa regra foi deduzida
-dos valores, não está na documentação, e pode diferir em centavos.
+A API lista pedidos, não faturas. A visão `shopee_faturas` monta as faturas sozinha:
 
-Quando a Shopee pagar, registre o valor líquido: `select registrar_fatura('shopee-1', 'AAAA-MM-DD', valor);`.
-Isso marca os pedidos incluídos. A visão `shopee_faturas_resumo` mostra as faturas pagas e a próxima.
+- entram os pedidos **concluídos** no mês, e o pagamento sai por volta do dia 10 seguinte;
+- mês com menos de R$ 10 acumulados não gera fatura e soma na próxima;
+- o desconto é de 11%, só na parte da comissão paga pela Shopee (`comissao_shopee`), arredondado por item.
+
+A regra do desconto foi deduzida de duas faturas reais e bateu até no centavo, mas não está
+na documentação. `paga` significa que o dia 10 passou: a API não confirma o depósito.
 
 ## Trocar a conta para a titular
 
