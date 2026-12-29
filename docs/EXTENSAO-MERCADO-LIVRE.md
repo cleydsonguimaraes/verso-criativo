@@ -8,6 +8,11 @@ tabela **Vendas** da página de Métricas, com a conta já aberta no Chrome, e e
 - Venda repetida é atualizada, não duplicada. Recusada fica com comissão zero.
 - Não acessa a senha do Mercado Livre. Guarda só o login do CRM.
 
+## Recebido e a receber
+
+A visão `mercado_livre_faturas` soma as vendas por mês da compra, como a página **Minha receita**:
+o que já foi pago, o que está em revisão e até quando. Não precisa ler essa página.
+
 ## Instalar
 
 1. Criar o usuário em Supabase → Authentication → Users e incluí-lo na tabela `administradores`.
