@@ -5,7 +5,7 @@ quais pedidos existem nos últimos 85 dias e atualiza o banco do CRM (Supabase).
 Ela substitui o AppScript que preenche a planilha.
 
 - **Pedido novo** entra; **pedido que mudou** (concluído, cancelado) é atualizado. Nada é apagado.
-- `pago_em` (dia em que o dinheiro caiu) é lançado à mão, e a função nunca altera.
+- `pago_em` (dia em que o dinheiro caiu) é preenchido ao registrar a fatura, e a sincronização nunca altera.
 - Cada execução deixa uma linha em `sincronizacoes`, com o erro se houver. O painel
   pode usar isso para avisar quando a sincronização parar.
 - Só pessoas na tabela `administradores` leem os dados.
@@ -38,6 +38,9 @@ A API lista pedidos, não faturas. A fatura de cada mês reúne os pedidos **con
 fica para o mês seguinte. O valor pago vem menor que a soma das comissões: conferindo faturas reais, o
 desconto equivale a 11% da parte `comissao_shopee` de cada item. Essa regra foi deduzida
 dos valores, não está na documentação, e pode diferir em centavos.
+
+Quando a Shopee pagar, registre o valor líquido: `select registrar_fatura('shopee-1', 'AAAA-MM-DD', valor);`.
+Isso marca os pedidos incluídos. A visão `shopee_faturas_resumo` mostra as faturas pagas e a próxima.
 
 ## Trocar a conta para a titular
 
