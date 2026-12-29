@@ -13,17 +13,23 @@ export type Banco = {
 export type Resultado = { conta: string; ok: boolean; pedidos: number; erro: string | null };
 
 /** Contas com chave cadastrada. A segunda serve para a troca de titular. */
-export function lerContas(env: (nome: string) => string | undefined): Conta[] {
+export function lerContas(env: Record<string, string | undefined>): Conta[] {
   const contas: Conta[] = [];
   for (const [id, sufixo] of [["shopee-1", ""], ["shopee-2", "_2"]]) {
-    const appId = env(`SHOPEE_APP_ID${sufixo}`)?.trim();
-    const segredo = env(`SHOPEE_SECRET${sufixo}`)?.trim();
+    const appId = env[`SHOPEE_APP_ID${sufixo}`]?.trim();
+    const segredo = env[`SHOPEE_SECRET${sufixo}`]?.trim();
     if (appId && segredo) contas.push({ id, appId, segredo });
     else if (appId || segredo) {
       throw new Error(`Falta SHOPEE_APP_ID${sufixo} ou SHOPEE_SECRET${sufixo}`);
     }
   }
-  if (!contas.length) throw new Error("Cadastre SHOPEE_APP_ID e SHOPEE_SECRET");
+  if (!contas.length) {
+    // Só os nomes, nunca os valores: ajuda a achar erro de digitação.
+    const nomes = Object.keys(env).filter((nome) => /shopee/i.test(nome));
+    throw new Error(
+      `Cadastre SHOPEE_APP_ID e SHOPEE_SECRET (encontrei: ${nomes.join(", ") || "nenhuma"})`,
+    );
+  }
   return contas;
 }
 

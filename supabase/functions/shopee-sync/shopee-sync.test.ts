@@ -112,8 +112,8 @@ test("erro em uma conta vai para o diário e não impede a outra", async () => {
 });
 
 test("exige o par completo de chaves", () => {
-  const env = (v: Record<string, string>) => (nome: string) => v[nome];
-  assert.throws(() => lerContas(env({})), /Cadastre/);
-  assert.throws(() => lerContas(env({ SHOPEE_APP_ID: "1" })), /Falta/);
-  assert.equal(lerContas(env({ SHOPEE_APP_ID: "1", SHOPEE_SECRET: "s" })).length, 1);
+  assert.throws(() => lerContas({}), /Cadastre.*nenhuma/);
+  assert.throws(() => lerContas({ Shopee_Id: "valor-secreto" }), /^Error: Cadastre.*Shopee_Id\)$/);
+  assert.throws(() => lerContas({ SHOPEE_APP_ID: "1" }), /Falta/);
+  assert.equal(lerContas({ SHOPEE_APP_ID: "1", SHOPEE_SECRET: "s" }).length, 1);
 });

@@ -41,7 +41,7 @@ Deno.serve(async (req) => {
     return new Response("Não autorizado", { status: 401 });
   }
   try {
-    const contas = lerContas((nome) => Deno.env.get(nome));
+    const contas = lerContas(Deno.env.toObject());
     const resultados = await sincronizar(contas, banco);
     return Response.json(resultados, { status: resultados.every((r) => r.ok) ? 200 : 502 });
   } catch (e) {
