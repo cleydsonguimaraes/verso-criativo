@@ -13,6 +13,8 @@ export type ItemShopee = {
   qty: number;
   actualAmount: string | null;
   itemTotalCommission: string | null;
+  itemShopeeCommissionCapped: string | null;
+  itemSellerCommission: string | null;
   completeTime: number | null;
   fraudStatus: string | null;
 };
@@ -41,7 +43,8 @@ function montarConsulta(inicio: number, fim: number, scrollId: string | null): s
         orderId orderStatus
         items {
           itemId itemName shopName qty actualAmount
-          itemTotalCommission completeTime fraudStatus
+          itemTotalCommission itemShopeeCommissionCapped itemSellerCommission
+          completeTime fraudStatus
         }
       }
     }

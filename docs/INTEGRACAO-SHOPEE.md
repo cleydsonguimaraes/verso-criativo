@@ -31,6 +31,14 @@ O token que protege a função é sorteado pelo próprio banco. Você não preci
 
 Pedidos com mais de 85 dias não vêm pela API: precisam ser importados da planilha uma vez.
 
+## Como os pedidos viram fatura
+
+A API lista pedidos, não faturas. A fatura de cada mês reúne os pedidos **concluídos** até o
+último dia dele (a Shopee valida no dia seguinte à conclusão). O que não chega a R$ 10
+fica para o mês seguinte. O valor pago vem menor que a soma das comissões: conferindo faturas reais, o
+desconto equivale a 11% da parte `comissao_shopee` de cada item. Essa regra foi deduzida
+dos valores, não está na documentação, e pode diferir em centavos.
+
 ## Trocar a conta para a titular
 
 Cadastre `SHOPEE_APP_ID_2` e `SHOPEE_SECRET_2`, **sem apagar as primeiras**. As duas

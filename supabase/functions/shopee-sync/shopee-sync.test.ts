@@ -9,7 +9,8 @@ import { lerContas, sincronizar } from "./sincronizar.ts";
 
 const item = (extra = {}) => ({
   itemId: 1, itemName: "Fita", shopName: "Loja", qty: 1, actualAmount: "10.10",
-  itemTotalCommission: "0.10", completeTime: null, fraudStatus: "UNVERIFIED", ...extra,
+  itemTotalCommission: "0.10",
+  itemShopeeCommissionCapped: "0.03", itemSellerCommission: "0.07", completeTime: null, fraudStatus: "UNVERIFIED", ...extra,
 });
 const conversao = (orderId: string, orderStatus: string, items = [item()]) => ({
   purchaseTime: 1_790_000_000, utmContent: "", orders: [{ orderId, orderStatus, items }],
@@ -67,6 +68,8 @@ test("junta os itens do pedido e traduz o status", () => {
   assert.equal(pedido.produto, "Fita + Cola");
   assert.equal(pedido.valor_venda, 30.3);
   assert.equal(pedido.comissao, 0.3);
+  assert.equal(pedido.itens[0].comissao_shopee, 0.03);
+  assert.equal(pedido.itens[0].comissao_vendedor, 0.07);
   assert.equal(pedido.status, "concluido");
   assert.equal(pedido.finalizado_em, new Date(1_790_100_000_000).toISOString());
 });

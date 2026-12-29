@@ -19,6 +19,9 @@ export type Pedido = {
     quantidade: number;
     valor: number;
     comissao: number;
+    // As duas partes da comissão: a paga pela Shopee e a extra, paga pelo vendedor.
+    comissao_shopee: number;
+    comissao_vendedor: number;
     fraude: string | null;
   }[];
   atualizado_em: string;
@@ -52,16 +55,18 @@ export function montarPedidos(contaId: string, conversoes: ConversaoShopee[]): P
   for (const conversao of conversoes) {
     for (const ordem of conversao.orders) {
       const status = STATUS[ordem.orderStatus?.toUpperCase()] ?? "desconhecido";
+      // Pedido cancelado não paga comissão.
+      const comissao = (valor: string | null, campo: string) =>
+        status === "cancelado" ? 0 : dinheiro(valor, campo);
       const itens = ordem.items.map((item) => ({
         id: String(item.itemId),
         nome: item.itemName,
         loja: item.shopName,
         quantidade: item.qty,
         valor: dinheiro(item.actualAmount, "actualAmount"),
-        // Pedido cancelado não paga comissão.
-        comissao: status === "cancelado"
-          ? 0
-          : dinheiro(item.itemTotalCommission, "itemTotalCommission"),
+        comissao: comissao(item.itemTotalCommission, "itemTotalCommission"),
+        comissao_shopee: comissao(item.itemShopeeCommissionCapped, "itemShopeeCommissionCapped"),
+        comissao_vendedor: comissao(item.itemSellerCommission, "itemSellerCommission"),
         fraude: item.fraudStatus,
       }));
       const fim = Math.max(0, ...ordem.items.map((item) => item.completeTime ?? 0));
