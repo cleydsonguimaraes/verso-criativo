@@ -1,4 +1,4 @@
 # A função é chamada pelo agendador, sem usuário logado.
-# Quem protege a entrada é o SYNC_TOKEN, conferido em index.ts.
+# Quem protege a entrada é o token do agendador, conferido em index.ts.
 [functions.shopee-sync]
 verify_jwt = false

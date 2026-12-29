@@ -19,15 +19,15 @@ Cadastre direto no Supabase, em Edge Functions → Secrets:
 |---|---|
 | `SHOPEE_APP_ID` | AppID da conta de afiliado atual |
 | `SHOPEE_SECRET` | Senha da API dessa conta |
-| `SYNC_TOKEN` | Texto longo e aleatório, inventado por você |
+
+O token que protege a função é sorteado pelo próprio banco. Você não precisa dele.
 
 ## Colocar no ar
 
-1. Criar o projeto no Supabase e aplicar `supabase/migrations`.
-2. Cadastrar as três chaves acima.
-3. Publicar a função `shopee-sync` (com `verify_jwt = false`, como em `supabase/config.toml`).
-4. Rodar `supabase/agendar-shopee.sql` no SQL Editor.
-5. Comparar os pedidos com a planilha. Só então desligar o AppScript.
+1. Aplicar `supabase/migrations` no projeto Supabase `verso-criativo`.
+2. Publicar a função `shopee-sync` (com `verify_jwt = false`, como em `supabase/config.toml`).
+3. Cadastrar as duas chaves acima.
+4. Comparar os pedidos com a planilha. Só então desligar o AppScript.
 
 Pedidos com mais de 85 dias não vêm pela API: precisam ser importados da planilha uma vez.
 
