@@ -48,12 +48,12 @@ function abrirDas(titulo, competencia, das, campos, valores) {
 const adicionar = (competencia, ultimoValor) =>
   abrirDas("DAS", competencia, null, [CAMPO_VALOR, { ...CAMPO_GUIA, opcional: false }], { valor: ultimoValor });
 
-const pagar = (competencia, das, ultimoValor) =>
-  abrirDas("Pagamento do DAS", competencia, das, [{ ...CAMPO_VALOR, rotulo: "Valor pago" }, CAMPO_DATA, CAMPO_COMPROVANTE], { valor: das?.valor ?? ultimoValor });
+const pagar = (competencia, das) =>
+  abrirDas("Pagamento do DAS", competencia, das, [{ ...CAMPO_VALOR, rotulo: "Valor pago" }, CAMPO_DATA, CAMPO_COMPROVANTE], { valor: das.valor });
 
 const editar = (competencia, das) => abrirDas("DAS", competencia, das, [
   CAMPO_VALOR,
-  { ...CAMPO_GUIA, nota: das.guia ? MANTER : CAMPO_GUIA.nota },
+  das.guia ? { ...CAMPO_GUIA, nota: MANTER } : { ...CAMPO_GUIA, opcional: false },
   ...(das.pago_em ? [CAMPO_DATA, { ...CAMPO_COMPROVANTE, nota: das.comprovante ? MANTER : CAMPO_COMPROVANTE.nota }] : []),
 ], das);
 
@@ -102,7 +102,8 @@ function mostrarDas(anos, lista) {
       das ? verComprovante(das.guia, "Ver DAS") : botao("Adicionar", () => adicionar(c, ultimoValor), { ariaLabel: `Adicionar DAS de ${mes(c)}` }),
       das?.pago_em ? verComprovante(das.comprovante) : "",
       acoes(
-        ...(das?.pago_em ? [] : [botao("Registrar pagamento", () => pagar(c, das, ultimoValor))]),
+        // O banco também recusa pagamento sem o DAS anexado (das_exige_guia).
+        ...(das?.guia && !das.pago_em ? [botao("Registrar pagamento", () => pagar(c, das))] : []),
         ...(das ? [botao("Editar", () => editar(c, das)), botao("Excluir", () => excluir(c, das), { className: "perigo" })] : []),
       ),
     );

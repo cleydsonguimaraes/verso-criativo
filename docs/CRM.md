@@ -17,7 +17,7 @@ O código fica em `crm/app/`: um arquivo por aba, `tela.js` com as peças comuns
 
 Ficam no armazenamento `comprovantes` do Supabase, que é fechado: só um administrador abre, por um link que vale 1 minuto. Aceita PDF, JPG, PNG e WebP de até 10 MB.
 
-O DAS de cada mês tem dois arquivos: `guia`, o boleto emitido na Receita, que pode entrar antes de pagar, e `comprovante`, que entra com a data do pagamento.
+O DAS de cada mês tem dois arquivos: `guia`, o boleto emitido na Receita, que pode entrar antes de pagar, e `comprovante`, que entra com a data do pagamento. O pagamento só pode ser registrado depois que a guia está anexada; o banco também exige isso.
 
 ## Limite do MEI
 
