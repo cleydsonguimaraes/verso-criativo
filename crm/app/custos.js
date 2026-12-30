@@ -1,7 +1,7 @@
 // Aba Custos: materiais e ferramentas, comprados e por comprar.
 import * as api from "./api.js";
 import {
-  $, abrirFormulario, acoes, barras, botao, cartao, confirmar, contar, data, el, linha, numero, preencher, reais, somar,
+  $, abrirFormulario, acoes, barras, botao, cartao, confirmar, contar, data, el, linha, numero, preencher, reais, semAcento, somar,
 } from "./tela.js";
 
 const TIPOS = ["Materiais", "Ferramentas"];
@@ -55,7 +55,6 @@ function pagamento(c) {
 
 function mostrar() {
   for (const b of $("custos-tipos").children) b.setAttribute("aria-pressed", b.textContent === tipo);
-  const semAcento = (t) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
   const busca = semAcento($("custos-busca").value.trim());
   const achados = custos.filter((c) => c.tipo === tipo && semAcento(c.item).includes(busca));
   const comprados = achados.filter((c) => c.comprado);

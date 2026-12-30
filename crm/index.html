@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src https://aspqpcoemlbtrsazlmef.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://aspqpcoemlbtrsazlmef.supabase.co; connect-src https://aspqpcoemlbtrsazlmef.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Verso Criativo</title>
 <link rel="icon" href="../assets/img/favicon.ico">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
@@ -36,15 +36,23 @@
 </main>
 
 <div id="painel" class="app" hidden>
-  <aside>
+  <aside id="lateral">
     <div class="marca"><img src="../bio/logo.png" alt="" width="640" height="488"><span>Verso Criativo<small id="meu-nivel">CRM</small></span></div>
-    <nav aria-label="Áreas do CRM">
-      <a href="#comissoes">Comissões</a>
-      <a href="#vendas">Vendas</a>
-      <a href="#custos">Custos</a>
-      <a href="#assinaturas">Assinaturas</a>
-      <a href="#mei">MEI</a>
-      <a href="#equipe" id="menu-equipe" hidden>Equipe</a>
+    <button id="menu" aria-expanded="false" aria-controls="abas">Menu</button>
+    <nav id="abas" aria-label="Áreas do CRM">
+      <div><p>Loja</p>
+        <a href="#vendas">Vendas</a>
+        <a href="#produtos">Produtos</a>
+      </div>
+      <div><p>Financeiro</p>
+        <a href="#comissoes">Comissões</a>
+        <a href="#custos">Custos</a>
+        <a href="#assinaturas">Assinaturas</a>
+        <a href="#mei">MEI</a>
+      </div>
+      <div id="menu-ajustes" hidden><p>Ajustes</p>
+        <a href="#equipe" id="menu-equipe">Equipe</a>
+      </div>
     </nav>
     <button id="sair">Sair</button>
   </aside>
@@ -95,6 +103,21 @@
       <div class="bloco">
         <h2>Lista de vendas</h2>
         <table class="cartoes"><thead><tr><th>Produto</th><th>Data</th><th>Canal</th><th>Cliente</th><th>Pagamento</th><th>Situação</th><th class="n">Valor</th><th><span class="oculto">Ações</span></th></tr></thead><tbody id="vendas-lista"></tbody></table>
+      </div>
+    </section>
+
+    <section id="produtos" hidden>
+      <div class="topo"><h1>Produtos</h1><button id="novo-produto" class="principal editar">Adicionar produto</button></div>
+      <div id="produtos-resumo" class="resumo"></div>
+      <div class="bloco">
+        <h2>Catálogo</h2>
+        <div class="filtros">
+          <input id="produtos-busca" type="search" placeholder="Buscar produto" aria-label="Buscar produto">
+          <select id="produtos-categoria" aria-label="Categoria"><option value="">Todas as categorias</option></select>
+          <select id="produtos-situacao" aria-label="Situação"><option value="">Todas as situações</option><option value="sem-preco">Sem preço</option><option value="sem-foto">Sem foto</option><option value="ativos">Ativos</option><option value="inativos">Inativos</option></select>
+        </div>
+        <p id="produtos-contagem" class="fraco" aria-live="polite"></p>
+        <table class="cartoes"><thead><tr><th>Produto</th><th>Categoria</th><th>Situação</th><th class="n">Preço</th><th><span class="oculto">Ações</span></th></tr></thead><tbody id="produtos-lista"></tbody></table>
       </div>
     </section>
 

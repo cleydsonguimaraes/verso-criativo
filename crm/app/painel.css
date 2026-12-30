@@ -8,8 +8,8 @@ p{margin:0;max-width:70ch}
 small,.fraco{color:var(--fraco)}small{font-size:14px}
 .aviso{color:var(--ruim);font-weight:600}.aviso:empty{display:none}
 :focus-visible{outline:3px solid var(--marca);outline-offset:2px}
-input,select,button{font:inherit;color:inherit;border-radius:10px;min-height:44px;padding:8px 14px;max-width:100%}
-input,select{background:var(--fundo);border:1px solid var(--fraco)}
+input,select,textarea,button{font:inherit;color:inherit;border-radius:10px;min-height:44px;padding:8px 14px;max-width:100%}
+input,select,textarea{background:var(--fundo);border:1px solid var(--fraco)}
 button{background:var(--fundo);border:1px solid var(--linha);font-weight:600;cursor:pointer}
 button:disabled{opacity:.6;cursor:default}
 button.principal{background:#4452e0;border-color:#4452e0;color:#fff}
@@ -22,11 +22,13 @@ label{display:grid;gap:4px;font-weight:600}
 .entrada h1{margin:0;font-size:28px}
 
 .app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh;background:linear-gradient(90deg,#0b224c 232px,transparent 232px)}
-aside{background:#0b224c;color:#fff;padding:24px 14px;display:flex;flex-direction:column;gap:20px;position:sticky;top:0;height:100vh}
+aside{background:#0b224c;color:#fff;padding:24px 14px;display:flex;flex-direction:column;gap:20px;position:sticky;top:0;height:100vh;overflow-y:auto}
 .marca{display:flex;align-items:center;gap:12px;padding:0 8px;font-weight:700;line-height:1.2}
 .marca img{width:52px;height:auto;background:#fff;border-radius:12px;padding:4px}
 .marca small{display:block;color:#cfd8f0;font-weight:500}
-nav{display:flex;flex-direction:column;gap:4px;flex:1}
+nav{display:flex;flex-direction:column;gap:18px;flex:1}
+nav div{display:grid;gap:4px}nav p{color:#a9b8de;font-size:14px;padding:0 12px}
+#menu{display:none}
 nav a{color:#cfd8f0;text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:600;min-height:44px}
 nav a:hover{background:#17336a}nav a[aria-current]{background:#fff;color:#0b224c}
 aside button{background:none;border-color:#4a5f92;color:#fff}
@@ -57,7 +59,7 @@ td button{min-height:38px;padding:5px 12px;font-size:14px}
 .acoes{display:flex;flex-wrap:wrap;gap:8px}
 .topo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}.topo h1,.topo h2{margin:0}
 .botao{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--linha);border-radius:10px;background:var(--fundo);color:inherit;font-weight:600;text-decoration:none}
-.so-leitura .editar,.so-leitura .acoes{display:none}
+.so-leitura .editar,.so-leitura .acoes,:not(.so-leitura)>main .so-membro{display:none}
 .oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .formas{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .formas [aria-pressed=true]{background:var(--texto);border-color:var(--texto);color:var(--fundo)}
@@ -66,7 +68,13 @@ td button{min-height:38px;padding:5px 12px;font-size:14px}
 .barras div{grid-column:1/-1;background:var(--linha);border-radius:5px;height:10px;overflow:hidden}.barras i{display:block;height:100%;background:var(--marca)}
 progress{appearance:none;display:block;width:100%;height:14px;border:0;border-radius:7px;overflow:hidden;background:var(--linha)}
 progress::-webkit-progress-bar{background:var(--linha)}progress::-webkit-progress-value{background:var(--marca)}progress::-moz-progress-bar{background:var(--marca)}
-dialog form:not([method]){display:grid;gap:14px}dialog label small{font-weight:400}
+textarea{resize:vertical;width:100%}summary{cursor:pointer}
+#produtos-lista .acoes{flex-wrap:nowrap}
+.produto{display:flex;gap:12px;align-items:flex-start}
+.produto img,.sem-foto{flex:none;width:56px;height:56px;border-radius:10px;object-fit:cover}
+.sem-foto{display:grid;place-items:center;background:var(--linha);color:var(--texto);font-size:12px;font-weight:400;text-align:center;line-height:1.2}
+dl{margin:8px 0 0;font-weight:400;font-size:14px}dt{color:var(--fraco)}dd{margin:0 0 6px}
+dialog form:not([method]){display:grid;gap:14px}dialog summary{font-weight:600}dialog details label{margin-top:14px}dialog label small{font-weight:400}
 .marcar{display:flex;align-items:center;gap:10px}.marcar input{width:22px;min-height:22px;accent-color:var(--marca)}
 #confirmar .acoes{margin-top:18px}
 dialog{border:0;border-radius:16px;padding:24px;width:min(460px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:var(--fundo);color:var(--texto)}
@@ -75,7 +83,8 @@ dialog::backdrop{background:#0008}
   .app{display:block;background:none}
   aside{position:static;height:auto;flex-flow:row wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px}
   .marca{padding:0}.marca img{width:44px}
-  nav{order:1;flex:1 0 100%;flex-direction:row;overflow-x:auto}nav a{flex:none}
+  #menu{display:block}nav,#sair{display:none}
+  .aberto nav{display:flex;flex:1 0 100%;padding:8px 0}.aberto #sair{display:block;flex:1 0 100%}
   .app>main{padding-top:24px}.dois{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:600px){

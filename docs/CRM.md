@@ -2,10 +2,13 @@
 
 Página estática em `crm/`, no mesmo domínio do site. O endereço é o nome da pasta. Não crie link para ele no site. Entra com o login do Supabase e lê os dados direto do banco.
 
+O menu tem três grupos: Loja, Financeiro e Ajustes.
+
 | Aba | O que tem | De onde vem |
 |---|---|---|
 | Comissões | Recebido, a receber, faturas, transferências para a empresa | API da Shopee e extensão do Mercado Livre; transferências são registradas na tela |
 | Vendas | Vendas diretas, da loja Shopee e do site | Lançadas na tela |
+| Produtos | Catálogo com preço, foto e situação | Lançados na tela. O site ainda usa `data/produtos.json` |
 | Custos | Materiais e ferramentas, em listas separadas, comprados ou não | Lançados na tela |
 | Assinaturas | Domínio, hospedagem, IAs, com vencimento e pagamentos | Lançadas na tela |
 | MEI | Limite do ano e DAS de cada mês | Soma das vendas e comissões; o DAS é registrado na tela |
@@ -18,6 +21,10 @@ O código fica em `crm/app/`: um arquivo por aba, `tela.js` com as peças comuns
 Ficam no armazenamento `comprovantes` do Supabase, que é fechado: só quem tem acesso ao CRM abre, por um link que vale 1 minuto. Aceita PDF, JPG, PNG e WebP de até 10 MB.
 
 O DAS de cada mês tem dois arquivos: `guia`, o boleto emitido na Receita, que pode entrar antes de pagar, e `comprovante`, que entra com a data do pagamento. O pagamento só pode ser registrado depois que a guia está anexada; o banco também exige isso.
+
+## Fotos dos produtos
+
+Ficam no armazenamento `produtos`, que é público porque as fotos vão aparecer no site. Antes de enviar, a tela reduz a foto para até 1200 pixels e grava em JPG, o que também apaga o local onde ela foi feita.
 
 ## Limite do MEI
 

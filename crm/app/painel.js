@@ -5,10 +5,11 @@ import * as comissoes from "./comissoes.js";
 import * as custos from "./custos.js";
 import * as equipe from "./equipe.js";
 import * as mei from "./mei.js";
+import * as produtos from "./produtos.js";
 import { $, NIVEIS, aoEnviar, tentar } from "./tela.js";
 import * as vendas from "./vendas.js";
 
-const TELAS = { comissoes, vendas, custos, assinaturas, mei, equipe };
+const TELAS = { vendas, produtos, comissoes, custos, assinaturas, mei, equipe };
 
 function mostrarEntrada(formulario, aviso = "") {
   $("painel").hidden = true;
@@ -20,16 +21,21 @@ function mostrarEntrada(formulario, aviso = "") {
 
 let nivel = null;
 
+/** No celular, o menu fica recolhido atrás do botão. */
+function abrirMenu(aberto) {
+  $("lateral").classList.toggle("aberto", aberto);
+  $("menu").setAttribute("aria-expanded", aberto);
+}
+
 async function abrirTela() {
   const pedida = location.hash.slice(1);
   const tela = TELAS[pedida] && (pedida !== "equipe" || nivel === "super") ? pedida : "comissoes";
   for (const id of Object.keys(TELAS)) $(id).hidden = id !== tela;
   for (const a of document.querySelectorAll("nav a")) {
-    if (a.hash === `#${tela}`) {
-      a.setAttribute("aria-current", "page");
-      a.scrollIntoView({ block: "nearest", inline: "center" });
-    } else a.removeAttribute("aria-current");
+    if (a.hash === `#${tela}`) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
   }
+  abrirMenu(false);
   await tentar(TELAS[tela].carregar);
 }
 
@@ -39,7 +45,7 @@ async function abrirPainel() {
     await api.sair();
     throw new Error("Este usuário não tem acesso ao CRM.");
   }
-  $("menu-equipe").hidden = nivel !== "super";
+  $("menu-ajustes").hidden = nivel !== "super";
   $("meu-nivel").textContent = NIVEIS[nivel];
   // Só esconde os botões. Quem impede a alteração é o banco.
   $("painel").classList.toggle("so-leitura", nivel === "membro");
@@ -79,6 +85,7 @@ aoEnviar($("form-senha"), async ({ senha, repetida }) => {
   await api.criarSenha(senha);
   await abrirPainel();
 });
+$("menu").addEventListener("click", () => abrirMenu(!$("lateral").classList.contains("aberto")));
 $("sair").addEventListener("click", async () => {
   await api.sair();
   location.replace(location.pathname);
