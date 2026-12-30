@@ -99,7 +99,7 @@ function mostrarDas(anos, lista) {
       : vence < hoje() ? selo("Falta registrar", "ruim") : selo("A vencer", "espera");
     return linha(
       el("td", { className: "nome mes" }, mes(c)), data(vence), situacao, numero(das ? reais(das.valor) : ""),
-      das ? verComprovante(das.guia, "Ver DAS") : botao("Adicionar", () => adicionar(c, ultimoValor), { ariaLabel: `Adicionar DAS de ${mes(c)}` }),
+      das ? verComprovante(das.guia, "Ver DAS") : botao("Adicionar", () => adicionar(c, ultimoValor), { className: "editar", ariaLabel: `Adicionar DAS de ${mes(c)}` }),
       das?.pago_em ? verComprovante(das.comprovante) : "",
       acoes(
         // O banco também recusa pagamento sem o DAS anexado (das_exige_guia).

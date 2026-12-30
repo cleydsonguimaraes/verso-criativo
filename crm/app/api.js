@@ -66,6 +66,7 @@ async function autenticado(caminho, opcoes) {
   try {
     return await chamar(caminho, { ...opcoes, token: await tokenValido() });
   } catch (e) {
+    if (e.codigo === "42501") throw new Error("Seu acesso não permite fazer isso.");
     if (e.status !== 401) throw e;
     localStorage.removeItem(GUARDADO);
     throw new LoginVencido("Seu login venceu. Entre de novo.");
@@ -74,7 +75,8 @@ async function autenticado(caminho, opcoes) {
 
 export const temSessao = () => lerSessao() !== null;
 export const funcao = (nome, corpo = {}) => autenticado(`/rest/v1/rpc/${nome}`, { corpo });
-export const convidar = (nome, email) => autenticado("/functions/v1/equipe-convidar", { corpo: { nome, email } });
+/** Sem `nivel`, quem já tem acesso continua no nível em que está. */
+export const convidar = (nome, email, nivel) => autenticado("/functions/v1/equipe-convidar", { corpo: { nome, email, nivel } });
 
 /** Lê todas as linhas. O Supabase entrega no máximo 1000 por vez. */
 export async function ler(consulta) {
@@ -153,7 +155,7 @@ export async function abrirConvite(codigo) {
   try {
     guardar(await chamar("/auth/v1/verify", { corpo: { type: "recovery", token_hash: codigo } }));
   } catch (e) {
-    throw e.status === 403 ? new Error("Este link venceu ou já foi usado. Peça um novo ao administrador principal.") : e;
+    throw e.status === 403 ? new Error("Este link venceu ou já foi usado. Peça um novo ao Super Administrador.") : e;
   }
 }
 

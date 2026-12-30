@@ -9,13 +9,13 @@ Página estática em `crm/`, no mesmo domínio do site. O endereço é o nome da
 | Custos | Materiais e ferramentas, em listas separadas, comprados ou não | Lançados na tela |
 | Assinaturas | Domínio, hospedagem, IAs, com vencimento e pagamentos | Lançadas na tela |
 | MEI | Limite do ano e DAS de cada mês | Soma das vendas e comissões; o DAS é registrado na tela |
-| Equipe | Quem tem acesso | Só o administrador principal vê |
+| Equipe | Quem tem acesso | Só o Super Administrador vê |
 
 O código fica em `crm/app/`: um arquivo por aba, `tela.js` com as peças comuns e `api.js` com a conversa com o Supabase.
 
 ## Comprovantes e DAS
 
-Ficam no armazenamento `comprovantes` do Supabase, que é fechado: só um administrador abre, por um link que vale 1 minuto. Aceita PDF, JPG, PNG e WebP de até 10 MB.
+Ficam no armazenamento `comprovantes` do Supabase, que é fechado: só quem tem acesso ao CRM abre, por um link que vale 1 minuto. Aceita PDF, JPG, PNG e WebP de até 10 MB.
 
 O DAS de cada mês tem dois arquivos: `guia`, o boleto emitido na Receita, que pode entrar antes de pagar, e `comprovante`, que entra com a data do pagamento. O pagamento só pode ser registrado depois que a guia está anexada; o banco também exige isso.
 
@@ -25,11 +25,19 @@ Os limites ficam na tabela `mei_anos`, um por ano, e são cadastrados direto no 
 
 ## Acesso
 
-Quem protege os dados é o banco: só quem está em `administradores` lê alguma coisa, mesmo que outra pessoa crie um login.
+Quem protege os dados é o banco: só quem está em `administradores` lê alguma coisa, mesmo que outra pessoa crie um login. A tela esconde os botões do Membro, mas é o banco que recusa a alteração.
+
+| Nível (`nivel`) | Pode |
+|---|---|
+| Super Administrador (`super`) | Tudo, e é o único que vê a aba Equipe. Só existe um |
+| Administrador (`administrador`) | Ver e alterar as outras abas |
+| Membro (`membro`) | Só ver, inclusive os comprovantes |
+
+No banco, `meu_nivel()` diz o nível de quem entrou, `e_admin()` diz se pode alterar e `e_principal()` se é o Super Administrador.
 
 Ao dar acesso, a função `equipe-convidar` cria o login e devolve um link de uso único, que vale 1 hora. A pessoa cria a própria senha por ele. Nenhum e-mail é enviado: o link é copiado e mandado por quem convidou.
 
-Se o administrador principal esquecer a senha, a troca é feita em Supabase → Authentication → Users.
+Se o Super Administrador esquecer a senha, a troca é feita em Supabase → Authentication → Users.
 
 ## Publicar
 

@@ -5,7 +5,7 @@ import * as comissoes from "./comissoes.js";
 import * as custos from "./custos.js";
 import * as equipe from "./equipe.js";
 import * as mei from "./mei.js";
-import { $, aoEnviar, tentar } from "./tela.js";
+import { $, NIVEIS, aoEnviar, tentar } from "./tela.js";
 import * as vendas from "./vendas.js";
 
 const TELAS = { comissoes, vendas, custos, assinaturas, mei, equipe };
@@ -18,11 +18,11 @@ function mostrarEntrada(formulario, aviso = "") {
   $(formulario).querySelector("input").focus();
 }
 
-let principal = false;
+let nivel = null;
 
 async function abrirTela() {
   const pedida = location.hash.slice(1);
-  const tela = TELAS[pedida] && (pedida !== "equipe" || principal) ? pedida : "comissoes";
+  const tela = TELAS[pedida] && (pedida !== "equipe" || nivel === "super") ? pedida : "comissoes";
   for (const id of Object.keys(TELAS)) $(id).hidden = id !== tela;
   for (const a of document.querySelectorAll("nav a")) {
     if (a.hash === `#${tela}`) {
@@ -34,12 +34,15 @@ async function abrirTela() {
 }
 
 async function abrirPainel() {
-  if (!(await api.funcao("e_admin"))) {
+  nivel = await api.funcao("meu_nivel");
+  if (!nivel) {
     await api.sair();
     throw new Error("Este usuário não tem acesso ao CRM.");
   }
-  principal = await api.funcao("e_principal");
-  $("menu-equipe").hidden = !principal;
+  $("menu-equipe").hidden = nivel !== "super";
+  $("meu-nivel").textContent = NIVEIS[nivel];
+  // Só esconde os botões. Quem impede a alteração é o banco.
+  $("painel").classList.toggle("so-leitura", nivel === "membro");
   $("entrada").hidden = true;
   $("painel").hidden = false;
   await abrirTela();

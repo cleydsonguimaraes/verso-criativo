@@ -15,6 +15,7 @@ export const mes = (dia) => new Date(`${dia}T12:00:00-03:00`).toLocaleDateString
 /** Hoje em São Paulo, como "2026-12-30". */
 export const hoje = () => new Date().toLocaleDateString("sv-SE", SAO_PAULO);
 
+export const NIVEIS = { super: "Super Administrador", administrador: "Administrador", membro: "Membro" };
 export const PLATAFORMAS = { shopee: "Shopee", mercado_livre: "Mercado Livre" };
 
 /** Cria um elemento. O texto nunca vira HTML, porque vem de fora. */
