@@ -6,7 +6,7 @@ Página estática em `crm/`, no mesmo domínio do site. O endereço é o nome da
 |---|---|---|
 | Comissões | Recebido, a receber, faturas, transferências para a empresa | API da Shopee e extensão do Mercado Livre; transferências são registradas na tela |
 | Vendas | Vendas diretas, da loja Shopee e do site | Lançadas na tela |
-| Custos | Materiais e ferramentas, comprados ou não | Lançados na tela |
+| Custos | Materiais e ferramentas, em listas separadas, comprados ou não | Lançados na tela |
 | Assinaturas | Domínio, hospedagem, IAs, com vencimento e pagamentos | Lançadas na tela |
 | MEI | Limite do ano e DAS de cada mês | Soma das vendas e comissões; o DAS é registrado na tela |
 | Equipe | Quem tem acesso | Só o administrador principal vê |

@@ -4,11 +4,8 @@ import {
   $, abrirFormulario, acoes, barras, botao, cartao, confirmar, contar, data, el, linha, numero, preencher, reais, somar,
 } from "./tela.js";
 
-const FERRAMENTAS = "Ferramentas";
-const TIPOS = [
-  "Papéis e filmes", "Fitas, laços e acabamento", "Colas e palitos", "Embalagem e envio",
-  "Tags e displays", "Brindes e lembrancinhas", FERRAMENTAS, "Outros materiais",
-];
+const TIPOS = ["Materiais", "Ferramentas"];
+let tipo = TIPOS[0];
 let custos = [];
 
 function editar(custo) {
@@ -27,7 +24,7 @@ function editar(custo) {
       { nome: "dia_vencimento", rotulo: "Dia do vencimento da fatura", tipo: "numero", maximo: 31, opcional: true },
       { nome: "parcelas", rotulo: "Parcelas", tipo: "numero", maximo: 48, opcional: true },
     ],
-    valores: custo,
+    valores: custo ?? { tipo },
     salvar: async (dados) => {
       await api.salvar("custos", dados, custo?.id);
       await carregar();
@@ -57,34 +54,42 @@ function pagamento(c) {
 }
 
 function mostrar() {
+  for (const b of $("custos-tipos").children) b.setAttribute("aria-pressed", b.textContent === tipo);
   const semAcento = (t) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
   const busca = semAcento($("custos-busca").value.trim());
-  const tipo = $("custos-tipo").value;
-  const achados = custos.filter((c) => (!tipo || c.tipo === tipo) && semAcento(c.item).includes(busca));
+  const achados = custos.filter((c) => c.tipo === tipo && semAcento(c.item).includes(busca));
   const comprados = achados.filter((c) => c.comprado);
   const faltam = achados.filter((c) => !c.comprado);
-  $("comprados-total").textContent = `${contar(comprados.length, "item", "itens")}, ${reais(somar(comprados, "preco"))}`;
-  $("faltam-total").textContent = `${contar(faltam.length, "item", "itens")}, ${reais(somar(faltam, "preco"))}`;
-  preencher("comprados", comprados.map((c) => linha(nome(c), c.tipo, pagamento(c), numero(reais(c.preco)), botoes(c))), "Nenhum item aqui.");
-  preencher("faltam", faltam.map((c) => linha(nome(c), c.tipo, numero(reais(c.preco)), botoes(c))), "Nenhum item aqui.");
+  const total = (itens) => `${contar(itens.length, "item", "itens")}, ${reais(somar(itens, "preco"))}`;
+  $("comprados-titulo").textContent = `${tipo}: comprados`;
+  $("faltam-titulo").textContent = `${tipo}: não comprados`;
+  $("comprados-total").textContent = total(comprados);
+  $("faltam-total").textContent = total(faltam);
+  preencher("comprados", comprados.map((c) => linha(nome(c), pagamento(c), numero(reais(c.preco)), botoes(c))), "Nenhum item aqui.");
+  preencher("faltam", faltam.map((c) => linha(nome(c), numero(reais(c.preco)), botoes(c))), "Nenhum item aqui.");
 }
 
 export async function carregar() {
   custos = await api.ler("custos?select=*&order=preco.desc,id");
   const comprados = custos.filter((c) => c.comprado);
   const faltam = custos.filter((c) => !c.comprado);
-  const ferramentas = comprados.filter((c) => c.tipo === FERRAMENTAS);
   $("custos-resumo").replaceChildren(
-    cartao("Comprado", reais(somar(comprados, "preco")), contar(comprados.length, "item", "itens")),
-    cartao("Em materiais", reais(somar(comprados, "preco") - somar(ferramentas, "preco")), "Papéis, fitas, colas e outros"),
-    cartao("Em ferramentas", reais(somar(ferramentas, "preco")), "Equipamentos da produção"),
+    cartao("Total comprado", reais(somar(comprados, "preco")), contar(comprados.length, "item", "itens")),
+    ...TIPOS.map((t) => {
+      const doTipo = comprados.filter((c) => c.tipo === t);
+      return cartao(t, reais(somar(doTipo, "preco")), contar(doTipo.length, "item comprado", "itens comprados"));
+    }),
     cartao("Não comprado", reais(somar(faltam, "preco")), contar(faltam.length, "item", "itens")),
   );
-  barras("custos-por-tipo", comprados, (c) => c.tipo, "preco");
   barras("custos-por-cartao", comprados, (c) => c.cartao || "Não informado", "preco");
   mostrar();
 }
 
-$("custos-tipo").append(...TIPOS.map((t) => new Option(t)));
-for (const id of ["custos-busca", "custos-tipo"]) $(id).addEventListener("input", mostrar);
+for (const b of $("custos-tipos").children) {
+  b.addEventListener("click", () => {
+    tipo = b.textContent;
+    mostrar();
+  });
+}
+$("custos-busca").addEventListener("input", mostrar);
 $("novo-custo").addEventListener("click", () => editar());

@@ -101,22 +101,17 @@
     <section id="custos" hidden>
       <div class="topo"><h1>Custos de materiais e ferramentas</h1><button id="novo-custo" class="principal">Adicionar item</button></div>
       <div id="custos-resumo" class="resumo"></div>
-      <div class="dois">
-        <div class="bloco"><h2>Comprado por tipo</h2><ul id="custos-por-tipo" class="barras"></ul></div>
-        <div class="bloco"><h2>Comprado por cartão</h2><ul id="custos-por-cartao" class="barras"></ul></div>
-      </div>
-      <div class="filtros espaco">
-        <input id="custos-busca" type="search" placeholder="Buscar item" aria-label="Buscar item">
-        <select id="custos-tipo" aria-label="Tipo"><option value="">Todos os tipos</option></select>
+      <div id="custos-tipos" class="formas" role="group" aria-label="Tipo de custo"><button>Materiais</button><button>Ferramentas</button></div>
+      <div class="filtros"><input id="custos-busca" type="search" placeholder="Buscar item" aria-label="Buscar item"></div>
+      <div class="bloco">
+        <h2 id="comprados-titulo"></h2><p id="comprados-total" class="fraco"></p>
+        <table class="cartoes"><thead><tr><th>Item</th><th>Cartão</th><th class="n">Preço</th><th><span class="oculto">Ações</span></th></tr></thead><tbody id="comprados"></tbody></table>
       </div>
       <div class="bloco">
-        <h2>Comprados</h2><p id="comprados-total" class="fraco"></p>
-        <table class="cartoes"><thead><tr><th>Item</th><th>Tipo</th><th>Cartão</th><th class="n">Preço</th><th><span class="oculto">Ações</span></th></tr></thead><tbody id="comprados"></tbody></table>
+        <h2 id="faltam-titulo"></h2><p id="faltam-total" class="fraco"></p>
+        <table class="cartoes"><thead><tr><th>Item</th><th class="n">Preço</th><th><span class="oculto">Ações</span></th></tr></thead><tbody id="faltam"></tbody></table>
       </div>
-      <div class="bloco">
-        <h2>Não comprados</h2><p id="faltam-total" class="fraco"></p>
-        <table class="cartoes"><thead><tr><th>Item</th><th>Tipo</th><th class="n">Preço</th><th><span class="oculto">Ações</span></th></tr></thead><tbody id="faltam"></tbody></table>
-      </div>
+      <div class="bloco"><h2>Comprado por cartão</h2><small>Materiais e ferramentas juntos.</small><ul id="custos-por-cartao" class="barras"></ul></div>
     </section>
 
     <section id="assinaturas" hidden>

@@ -21,7 +21,7 @@ label{display:grid;gap:4px;font-weight:600}
 .entrada form{display:grid;gap:16px}
 .entrada h1{margin:0;font-size:28px}
 
-.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh;background:linear-gradient(90deg,#0b224c 232px,transparent 232px)}
 aside{background:#0b224c;color:#fff;padding:24px 14px;display:flex;flex-direction:column;gap:20px;position:sticky;top:0;height:100vh}
 .marca{display:flex;align-items:center;gap:12px;padding:0 8px;font-weight:700;line-height:1.2}
 .marca img{width:52px;height:auto;background:#fff;border-radius:12px;padding:4px}
@@ -39,7 +39,6 @@ aside button{background:none;border-color:#4a5f92;color:#fff}
 .bloco{background:var(--bloco);border-radius:16px;padding:22px;margin-top:22px}
 .destaque{border:2px solid var(--marca)}
 .filtros{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:14px 0 10px}
-.espaco{margin-top:26px}
 .filtros input,.filtros label{flex:1 1 200px}
 table{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
 th{text-align:left;font-size:14px;color:var(--fraco);font-weight:600}
@@ -72,7 +71,7 @@ dialog form:not([method]){display:grid;gap:14px}dialog label small{font-weight:4
 dialog{border:0;border-radius:16px;padding:24px;width:min(460px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:var(--fundo);color:var(--texto)}
 dialog::backdrop{background:#0008}
 @media(max-width:860px){
-  .app{display:block}
+  .app{display:block;background:none}
   aside{position:static;height:auto;flex-flow:row wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px}
   .marca{padding:0}.marca img{width:44px}
   nav{order:1;flex:1 0 100%;flex-direction:row;overflow-x:auto}nav a{flex:none}
