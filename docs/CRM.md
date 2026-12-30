@@ -8,7 +8,7 @@ O menu tem três grupos: Loja, Financeiro e Ajustes.
 |---|---|---|
 | Comissões | Recebido, a receber, faturas, transferências para a empresa | API da Shopee e extensão do Mercado Livre; transferências são registradas na tela |
 | Vendas | Vendas diretas, da loja Shopee e do site | Lançadas na tela |
-| Produtos | Catálogo com preço, foto e situação | Lançados na tela. O site ainda usa `data/produtos.json` |
+| Produtos | Catálogo com preço, foto e situação | Lançados na tela. O site mostra os que estão ativos e com preço |
 | Clientes | Nome, WhatsApp, observações e histórico de compras | Lançados na tela, também ao lançar uma venda |
 | Custos | Materiais e ferramentas, em listas separadas, comprados ou não | Lançados na tela |
 | Assinaturas | Domínio, hospedagem, IAs, com vencimento e pagamentos | Lançadas na tela |
@@ -27,9 +27,13 @@ O DAS de cada mês tem dois arquivos: `guia`, o boleto emitido na Receita, que p
 
 A venda aponta para o cliente (`cliente_id`) e para o produto do catálogo (`produto_id`, vazio quando é algo fora do catálogo). O nome do produto fica copiado em `produto`, para a venda antiga não mudar se o catálogo mudar. A coluna `cliente` é de antes do cadastro e não é mais usada.
 
+## Produtos no site
+
+A vitrine (`assets/js/app.js`) lê a tabela `produtos` direto do banco, sem login. A regra `site ve produtos a venda` só libera os produtos ativos e com preço, e só as colunas que o cliente vê. Mudou no CRM, muda no site ao recarregar a página. Produto sem foto aparece com a logo.
+
 ## Fotos dos produtos
 
-Ficam no armazenamento `produtos`, que é público porque as fotos vão aparecer no site. Antes de enviar, a tela reduz a foto para até 1200 pixels e grava em JPG, o que também apaga o local onde ela foi feita.
+Ficam no armazenamento `produtos`, que é público porque as fotos aparecem no site. Antes de enviar, a tela reduz a foto para até 1200 pixels e grava em JPG, o que também apaga o local onde ela foi feita.
 
 ## Limite do MEI
 

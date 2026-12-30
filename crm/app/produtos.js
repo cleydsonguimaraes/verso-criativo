@@ -6,6 +6,7 @@ import {
 
 const CATEGORIAS = ["Festas", "Volta às Aulas", "PETs", "Empresas", "Natal"];
 const SITUACOES = {
+  "no-site": (p) => p.ativo && p.preco != null,
   "sem-preco": (p) => p.preco == null,
   "sem-foto": (p) => !p.foto,
   ativos: (p) => p.ativo,
@@ -93,8 +94,8 @@ export async function carregar() {
   produtos = await api.ler("produtos?select=*&order=nome,id");
   const quantos = (situacao) => String(produtos.filter(SITUACOES[situacao]).length);
   $("produtos-resumo").replaceChildren(
-    cartao("Produtos ativos", quantos("ativos"), `De ${contar(produtos.length, "cadastrado", "cadastrados")}`),
-    cartao("Sem preço", quantos("sem-preco")),
+    cartao("No site", quantos("no-site"), `De ${contar(produtos.length, "cadastrado", "cadastrados")}`),
+    cartao("Sem preço", quantos("sem-preco"), "Não aparecem no site"),
     cartao("Sem foto", quantos("sem-foto")),
   );
   mostrar();

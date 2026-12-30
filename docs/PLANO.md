@@ -15,7 +15,7 @@ O site é **100% estático**: não tem servidor, banco de dados nem etapa de bui
 | Visual | Tailwind CSS carregado por CDN (`cdn.tailwindcss.com`) + `assets/css/style.css` |
 | Ícones | Lucide carregado por CDN (`lucide@latest`) |
 | Lógica | JavaScript puro em `assets/js/app.js` (~600 linhas) |
-| Produtos | Arquivo fixo `data/produtos.json` (25 produtos fictícios) |
+| Produtos | Cadastrados no CRM, tabela `produtos` do Supabase |
 | Carrinho | Salvo no navegador do cliente (`localStorage`) |
 | Pedido | Montado como mensagem e enviado pelo **WhatsApp** |
 | Pagamento | Fora do site: link manual da **InfinitePay** enviado pelo WhatsApp |
@@ -27,7 +27,6 @@ index.html            página única (topo, carrossel, catálogo, seção empres
 assets/css/style.css  cores da marca, fonte Plus Jakarta Sans, animações
 assets/js/app.js      carrossel, filtros, busca, modal de personalização, carrinho, envio ao WhatsApp
 assets/img/           logo e favicon
-data/produtos.json    catálogo
 ```
 
 ### Funcionalidades existentes

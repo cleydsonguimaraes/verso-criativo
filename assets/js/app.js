@@ -5,8 +5,11 @@ const CONFIG = {
   whatsappNumero: "5581988509655",
   nomeLoja: "Verso Criativo",
   dominio: "versocriativo.com.br",
-  chaveStorage: "verso_criativo_carrinho_v1",
-  tempoCarrosselMs: 5000
+  chaveStorage: "verso_criativo_carrinho_v2",
+  tempoCarrosselMs: 5000,
+  // Banco do CRM. A chave é pública: o banco só mostra ao site os produtos ativos e com preço.
+  urlCrm: "https://aspqpcoemlbtrsazlmef.supabase.co",
+  chaveCrm: "sb_publishable_zfGW7BxaGrGIFLTFpN3CRw_PBLkM4X2"
 };
 
 // Banners Promocionais do Carrossel Inicial
@@ -58,25 +61,31 @@ const BANNERS_PROMO = [
   }
 ];
 
-// Metadados de cada departamento para manter a vitrine organizada
+// Metadados de cada departamento para manter a vitrine organizada.
+// `nome` é a categoria como está escrita no CRM.
 const INFO_CATEGORIAS = {
   festas: {
+    nome: "Festas",
     titulo: "🎂 Festas & Mesversário",
     descricao: "Kits completos, caixinhas 3D, sacolinhas e topos de bolo personalizados com o tema da sua comemoração."
   },
   pets: {
+    nome: "PETs",
     titulo: "🐾 Linha PETs (Festas Pet & Pet Shops)",
     descricao: "Kits de Au-niversário e Miau-versário com foto do seu Pet, além de tags e adesivos para Banho & Tosa."
   },
   "volta-aulas": {
+    nome: "Volta às Aulas",
     titulo: "🎒 Volta às Aulas & Pedagógicos",
     descricao: "Etiquetas escolares em vinil lavável, tags plastificadas para mochila e jogos educativos personalizados."
   },
   empresas: {
+    nome: "Empresas",
     titulo: "🏢 Papelaria Corporativa (Para Empresas)",
     descricao: "Adesivos em recorte eletrônico, sacolas personalizadas, tags de unboxing e calendários de mesa 2027."
   },
   natal: {
+    nome: "Natal",
     titulo: "🎄 Especial de Natal & Fim de Ano",
     descricao: "Bolinhas acrílicas com foto da família, caixas para mini panetone e topos de bolo natalinos em lamicote."
   },
@@ -94,8 +103,15 @@ let estado = {
   produtoModalAtual: null,
   carrinho: [],
   slideAtual: 0,
-  intervaloCarrossel: null
+  intervaloCarrossel: null,
+  catalogo: "carregando" // ou "pronto", ou "falhou"
 };
+
+// Os textos vêm do CRM e do cliente: sem isto, um "<" ou aspas no texto quebraria a página.
+function escapar(texto) {
+  const trocas = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+  return String(texto ?? "").replace(/[&<>"']/g, (c) => trocas[c]);
+}
 
 function formatarMoeda(valor) {
   return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -104,10 +120,10 @@ function formatarMoeda(valor) {
 document.addEventListener("DOMContentLoaded", async () => {
   carregarCarrinhoSalvo();
   iniciarCarrossel();
-  await carregarProdutos();
   configurarEventos();
   atualizarBotoesFiltro();
   atualizarInterfaceCarrinho();
+  await carregarProdutos();
   lucide.createIcons();
 });
 
@@ -235,22 +251,62 @@ function selecionarSubtema(subtema) {
   renderizarCatalogo();
 }
 
+const COLUNAS_PRODUTO = "id,nome,categoria,subtema,preco,unidade,prazo,descricao,opcoes,destaque,exemplo_pedido,foto";
+
 async function carregarProdutos() {
-  const grid = document.getElementById("catalogo-grid");
+  renderizarCatalogo();
   try {
-    const resposta = await fetch("./data/produtos.json");
-    if (!resposta.ok) throw new Error("Falha ao ler ./data/produtos.json");
-    estado.produtos = await resposta.json();
-    renderizarCatalogo();
+    const resposta = await fetch(`${CONFIG.urlCrm}/rest/v1/produtos?select=${COLUNAS_PRODUTO}&order=id`, {
+      headers: { apikey: CONFIG.chaveCrm }
+    });
+    if (!resposta.ok) throw new Error(`O catálogo respondeu ${resposta.status}`);
+    estado.produtos = (await resposta.json()).map(prepararProduto);
+    estado.catalogo = "pronto";
+    atualizarPrecosDoCarrinho();
   } catch (erro) {
-    grid.innerHTML = `
-      <div class="col-span-full bg-amber-50 border border-amber-200 rounded-2xl p-6 text-sm text-vc-navy">
-        <strong class="block font-bold mb-1">Atenção ao abrir localmente:</strong>
-        Verifique se o arquivo <strong>produtos.json</strong> está dentro da pasta <strong>/data/produtos.json</strong> e se o projeto está aberto com o <strong>Live Server</strong>.
-      </div>
-    `;
+    console.error(erro);
+    estado.catalogo = "falhou";
   }
+  renderizarCatalogo();
 }
+
+function prepararProduto(produto) {
+  const slug = Object.keys(INFO_CATEGORIAS).find((chave) => INFO_CATEGORIAS[chave].nome === produto.categoria);
+  return {
+    ...produto,
+    categoria: slug,
+    categoriaLabel: produto.categoria,
+    descricao: produto.descricao || "",
+    imagem: produto.foto && `${CONFIG.urlCrm}/storage/v1/object/public/produtos/${produto.foto}`
+  };
+}
+
+// O pedido fica guardado no aparelho do cliente: o preço pode ter mudado ou o produto saído de venda.
+function atualizarPrecosDoCarrinho() {
+  estado.carrinho = estado.carrinho.flatMap((item) => {
+    const produto = estado.produtos.find((p) => p.id === item.id);
+    return produto ? [{ ...item, nome: produto.nome, precoUnitario: produto.preco }] : [];
+  });
+  salvarCarrinho();
+  atualizarInterfaceCarrinho();
+}
+
+function mostrarAvisoCatalogo(texto, botao = "") {
+  document.getElementById("catalogo-grid").innerHTML = `
+    <div class="col-span-full text-center py-12 px-4 bg-white rounded-3xl border border-slate-200">
+      <p class="text-vc-navy font-semibold">${texto}</p>
+      ${botao}
+    </div>
+  `;
+}
+
+const IMAGEM_SEM_FOTO = "./assets/img/logo-icone.png";
+
+const BOTAO_PEDIR_WHATSAPP = `
+  <button onclick="abrirWhatsAppRapido()" class="mt-4 inline-flex items-center gap-2 bg-vc-magenta hover:bg-vc-purple text-white text-xs font-bold px-5 py-3 rounded-xl shadow-sm transition">
+    Pedir pelo WhatsApp
+  </button>
+`;
 
 function renderizarSubfiltros(produtosDaCategoria) {
   const container = document.getElementById("subfiltros-container");
@@ -266,14 +322,15 @@ function renderizarSubfiltros(produtosDaCategoria) {
       const ativo = estado.subtemaAtivo === sub;
       return `
         <button
-          onclick="selecionarSubtema('${sub}')"
+          data-subtema="${escapar(sub)}"
+          onclick="selecionarSubtema(this.dataset.subtema)"
           class="${
             ativo
               ? "bg-vc-purple text-white shadow-sm"
               : "bg-slate-100 text-vc-navy hover:bg-slate-200"
           } text-xs font-bold px-3.5 py-2 rounded-xl whitespace-nowrap transition"
         >
-          ${sub}
+          ${escapar(sub)}
         </button>
       `;
     })
@@ -314,13 +371,26 @@ function renderizarCatalogo() {
     filtrados.length === 1 ? "item" : "itens"
   }`;
 
+  if (estado.catalogo === "carregando") {
+    mostrarAvisoCatalogo("Carregando os produtos...");
+    return;
+  }
+
+  if (estado.catalogo === "falhou") {
+    mostrarAvisoCatalogo("Não conseguimos carregar os produtos agora. Recarregue a página ou fale com a gente.", BOTAO_PEDIR_WHATSAPP);
+    return;
+  }
+
+  if (produtosDaCategoria.length === 0) {
+    mostrarAvisoCatalogo("Estamos preparando esta vitrine. Conte o que você precisa e montamos seu orçamento.", BOTAO_PEDIR_WHATSAPP);
+    return;
+  }
+
   if (filtrados.length === 0) {
-    grid.innerHTML = `
-      <div class="col-span-full text-center py-12 bg-white rounded-3xl border border-slate-200">
-        <p class="text-vc-navy font-semibold">Nenhum personalizado encontrado com esse filtro.</p>
-        <button onclick="limparFiltros()" class="mt-3 text-xs font-bold text-vc-magenta underline">Voltar para Festas</button>
-      </div>
-    `;
+    mostrarAvisoCatalogo(
+      "Nenhum personalizado encontrado com essa busca.",
+      `<button onclick="limparFiltros()" class="mt-3 text-xs font-bold text-vc-magenta underline">Voltar para Festas</button>`
+    );
     return;
   }
 
@@ -329,32 +399,32 @@ function renderizarCatalogo() {
       (prod) => `
       <article class="card-animate bg-white rounded-3xl border border-slate-200/80 hover:border-vc-purple/40 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
         <div class="relative h-48 overflow-hidden bg-slate-100">
-          <img src="${prod.imagem}" alt="${prod.nome}" loading="lazy" class="w-full h-full object-cover hover:scale-105 transition duration-300" />
-          <span class="absolute top-3 left-3 bg-vc-navy/90 backdrop-blur text-white text-[11px] font-bold px-2.5 py-1 rounded-full">
-            ${prod.destaque}
-          </span>
-          <span class="absolute bottom-3 right-3 bg-white/95 text-vc-navy text-[11px] font-bold px-2.5 py-1 rounded-full shadow-sm">
-            ⏱ ${prod.prazo}
-          </span>
+          ${
+            prod.imagem
+              ? `<img src="${escapar(prod.imagem)}" alt="${escapar(prod.nome)}" loading="lazy" class="w-full h-full object-cover hover:scale-105 transition duration-300" />`
+              : `<div class="w-full h-full flex items-center justify-center"><img src="${IMAGEM_SEM_FOTO}" alt="" class="w-24 h-24 rounded-full opacity-60" /></div>`
+          }
+          ${prod.destaque ? `<span class="absolute top-3 left-3 bg-vc-navy/90 backdrop-blur text-white text-[11px] font-bold px-2.5 py-1 rounded-full">${escapar(prod.destaque)}</span>` : ""}
+          ${prod.prazo ? `<span class="absolute bottom-3 right-3 bg-white/95 text-vc-navy text-[11px] font-bold px-2.5 py-1 rounded-full shadow-sm">⏱ ${escapar(prod.prazo)}</span>` : ""}
         </div>
 
         <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
           <div>
             <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-extrabold uppercase tracking-wider text-vc-purple">${prod.categoriaLabel}</span>
-              ${prod.subtema ? `<span class="text-[10px] font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">${prod.subtema}</span>` : ""}
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-vc-purple">${escapar(prod.categoriaLabel)}</span>
+              ${prod.subtema ? `<span class="text-[10px] font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">${escapar(prod.subtema)}</span>` : ""}
             </div>
-            <h3 class="font-bold text-vc-navy text-base mt-1.5 leading-snug">${prod.nome}</h3>
-            <p class="text-xs text-slate-500 mt-2 line-clamp-3 leading-relaxed">${prod.descricao}</p>
+            <h3 class="font-bold text-vc-navy text-base mt-1.5 leading-snug">${escapar(prod.nome)}</h3>
+            <p class="text-xs text-slate-500 mt-2 line-clamp-3 leading-relaxed">${escapar(prod.descricao)}</p>
           </div>
 
           <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
             <div>
-              <span class="block text-[11px] text-slate-400">${prod.unidade}</span>
+              <span class="block text-[11px] text-slate-400">${escapar(prod.unidade)}</span>
               <strong class="text-lg font-extrabold text-vc-navy">${formatarMoeda(prod.preco)}</strong>
             </div>
             <button
-              onclick="abrirModalPersonalizacao('${prod.id}')"
+              onclick="abrirModalPersonalizacao(${prod.id})"
               class="inline-flex items-center gap-1.5 bg-vc-magenta hover:bg-vc-purple text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition active:scale-95"
             >
               Personalizar
@@ -395,18 +465,19 @@ function abrirModalPersonalizacao(produtoId) {
 
   estado.produtoModalAtual = produto;
 
-  document.getElementById("modal-categoria").textContent = `${produto.categoriaLabel} • ${produto.subtema || ""}`;
-  document.getElementById("modal-imagem").src = produto.imagem;
+  document.getElementById("modal-categoria").textContent = [produto.categoriaLabel, produto.subtema].filter(Boolean).join(" • ");
+  document.getElementById("modal-imagem").src = produto.imagem || IMAGEM_SEM_FOTO;
   document.getElementById("modal-titulo").textContent = produto.nome;
-  document.getElementById("modal-preco").textContent = `${formatarMoeda(produto.preco)} (${produto.unidade})`;
+  document.getElementById("modal-preco").textContent = formatarMoeda(produto.preco) + (produto.unidade ? ` (${produto.unidade})` : "");
   document.getElementById("modal-descricao").textContent = produto.descricao;
 
   const selectOpcao = document.getElementById("select-opcao");
-  selectOpcao.innerHTML = produto.opcoes.map((op) => `<option value="${op}">${op}</option>`).join("");
+  selectOpcao.innerHTML = produto.opcoes.map((op) => `<option>${escapar(op)}</option>`).join("");
+  document.getElementById("bloco-opcao").classList.toggle("hidden", produto.opcoes.length === 0);
 
   const inputBriefing = document.getElementById("input-briefing");
   inputBriefing.value = "";
-  inputBriefing.placeholder = produto.placeholderBriefing;
+  inputBriefing.placeholder = produto.exemplo_pedido || "Ex: tema, nome e idade.";
 
   document.getElementById("input-quantidade").value = 1;
   document.getElementById("check-anexo").checked = false;
@@ -493,11 +564,11 @@ function atualizarInterfaceCarrinho() {
       (item) => `
       <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-1.5">
         <div class="flex items-start justify-between gap-2">
-          <strong class="text-xs font-extrabold text-vc-navy">${item.quantidade}x ${item.nome}</strong>
+          <strong class="text-xs font-extrabold text-vc-navy">${item.quantidade}x ${escapar(item.nome)}</strong>
           <button onclick="removerItemCarrinho('${item.uid}')" class="text-slate-400 hover:text-vc-magenta text-xs font-bold">Remover</button>
         </div>
-        <p class="text-[11px] text-vc-purple font-bold">Acabamento: ${item.opcao}</p>
-        <p class="text-[11px] text-slate-600 bg-white p-2 rounded-lg border border-slate-100">Personalização: ${item.briefing}</p>
+        ${item.opcao ? `<p class="text-[11px] text-vc-purple font-bold">Acabamento: ${escapar(item.opcao)}</p>` : ""}
+        <p class="text-[11px] text-slate-600 bg-white p-2 rounded-lg border border-slate-100">Personalização: ${escapar(item.briefing)}</p>
         ${item.enviaraArquivo ? `<span class="inline-block text-[10px] font-bold text-vc-royal bg-vc-cyan/10 px-2 py-0.5 rounded">📎 Enviará foto/logo no WhatsApp</span>` : ""}
         <div class="text-right text-xs font-extrabold text-vc-navy pt-1">
           Subtotal: ${formatarMoeda(item.precoUnitario * item.quantidade)}
@@ -541,7 +612,7 @@ function enviarPedidoWhatsApp() {
 
   estado.carrinho.forEach((item, index) => {
     linhas.push(`*${index + 1}. ${item.quantidade}x ${item.nome}*`);
-    linhas.push(`   • Opção: ${item.opcao}`);
+    if (item.opcao) linhas.push(`   • Opção: ${item.opcao}`);
     linhas.push(`   • Personalização: ${item.briefing}`);
     if (item.enviaraArquivo) {
       linhas.push(`   • Anexo: Vou enviar a foto/logo aqui na conversa`);
