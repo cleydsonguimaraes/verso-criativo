@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src https://aspqpcoemlbtrsazlmef.supabase.co; base-uri 'none'; form-action 'none'">
+<title>CRM Verso Criativo</title>
+<link rel="icon" href="../assets/img/favicon.ico">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="admin.css">
+<script type="module" src="admin.js"></script>
+</head>
+<body>
+<noscript>Ligue o JavaScript do navegador para usar o CRM.</noscript>
+
+<main id="entrada" class="entrada" hidden>
+  <img src="../bio/logo.png" alt="Verso Criativo" width="640" height="488">
+  <form id="form-entrar" hidden>
+    <h1>Entrar no CRM</h1>
+    <label>E-mail <input name="email" type="email" autocomplete="username" required></label>
+    <label>Senha <input name="senha" type="password" autocomplete="current-password" required></label>
+    <button class="principal">Entrar</button>
+    <p class="aviso" role="alert"></p>
+    <small>Esqueceu a senha? Peça um link novo ao administrador principal.</small>
+  </form>
+  <form id="form-senha" hidden>
+    <h1>Crie sua senha</h1>
+    <p>Você recebeu acesso ao CRM da Verso Criativo. Escolha uma senha com pelo menos 8 caracteres.</p>
+    <label>Senha nova <input name="senha" type="password" autocomplete="new-password" minlength="8" required></label>
+    <label>Repita a senha <input name="repetida" type="password" autocomplete="new-password" minlength="8" required></label>
+    <button class="principal">Salvar e entrar</button>
+    <p class="aviso" role="alert"></p>
+  </form>
+</main>
+
+<div id="painel" class="app" hidden>
+  <aside>
+    <div class="marca"><img src="../bio/logo.png" alt="" width="640" height="488"><span>Verso Criativo<small>CRM</small></span></div>
+    <nav aria-label="Áreas do CRM">
+      <a href="#comissoes">Comissões</a>
+      <a href="#equipe" id="menu-equipe" hidden>Equipe</a>
+    </nav>
+    <button id="sair">Sair</button>
+  </aside>
+  <main>
+    <p id="erro" class="aviso" role="alert"></p>
+
+    <section id="comissoes" hidden>
+      <h1>Comissões de afiliado</h1>
+      <div id="atualizacoes" class="atualizacoes"></div>
+      <div id="resumo" class="resumo"></div>
+      <div class="dois">
+        <div class="bloco">
+          <h2>Faturas da Shopee</h2>
+          <small>Pagas por volta do dia 10. Valores já com o desconto de 11%.</small>
+          <table><thead><tr><th>Pagamento</th><th>Situação</th><th class="n">Pedidos</th><th class="n">Valor</th></tr></thead><tbody id="faturas-shopee"></tbody></table>
+        </div>
+        <div class="bloco">
+          <h2>Receita do Mercado Livre</h2>
+          <small>Por mês da venda. Em revisão ainda pode mudar.</small>
+          <table><thead><tr><th>Mês</th><th>Situação</th><th class="n">Vendas</th><th class="n">Valor</th></tr></thead><tbody id="faturas-ml"></tbody></table>
+        </div>
+      </div>
+      <div class="bloco">
+        <h2>Vendas</h2>
+        <div class="filtros">
+          <input id="busca" type="search" placeholder="Buscar produto ou pedido" aria-label="Buscar produto ou pedido">
+          <select id="filtro-plataforma" aria-label="Plataforma"><option value="">Shopee e Mercado Livre</option><option value="shopee">Shopee</option><option value="mercado_livre">Mercado Livre</option></select>
+          <select id="filtro-status" aria-label="Situação"><option value="">Todas as situações</option><option value="concluido">Concluídas</option><option value="pendente">Pendentes</option><option value="cancelado">Canceladas</option></select>
+        </div>
+        <p id="contagem" class="fraco" aria-live="polite"></p>
+        <table class="vendas"><thead><tr><th>Data</th><th>Produto</th><th>Plataforma</th><th>Situação</th><th class="n">Venda</th><th class="n">Comissão</th></tr></thead><tbody id="vendas"></tbody></table>
+        <button id="mais" hidden>Mostrar mais</button>
+      </div>
+    </section>
+
+    <section id="equipe" hidden>
+      <h1>Equipe</h1>
+      <p class="fraco">Quem está aqui vê todas as comissões. Só você, como administrador principal, dá ou tira acesso.</p>
+      <form id="form-convite" class="bloco">
+        <h2>Dar acesso a uma pessoa</h2>
+        <div class="filtros">
+          <label>Nome <input name="nome" maxlength="80" autocomplete="off" required></label>
+          <label>E-mail <input name="email" type="email" autocomplete="off" required></label>
+          <button class="principal">Dar acesso</button>
+        </div>
+        <p class="aviso" role="alert"></p>
+      </form>
+      <div id="link-pronto" class="bloco destaque" hidden>
+        <h2 id="link-titulo" tabindex="-1"></h2>
+        <p>Envie este link só para essa pessoa. Ela cria a própria senha. O link vale por 1 hora e funciona uma vez.</p>
+        <div class="filtros"><input id="link" readonly aria-label="Link de acesso"><button id="copiar" class="principal">Copiar link</button></div>
+      </div>
+      <div class="bloco">
+        <h2>Pessoas com acesso</h2>
+        <ul id="pessoas" class="pessoas"></ul>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="confirmar">
+  <h2>Tirar o acesso?</h2>
+  <p id="confirmar-texto"></p>
+  <form method="dialog" class="filtros"><button value="nao">Cancelar</button><button value="sim" class="perigo">Tirar acesso</button></form>
+</dialog>
+</body>
+</html>

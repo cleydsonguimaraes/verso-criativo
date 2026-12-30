@@ -2,3 +2,7 @@
 # Quem protege a entrada é o token do agendador, conferido em index.ts.
 [functions.shopee-sync]
 verify_jwt = false
+
+# O navegador consulta antes sem login (CORS). A função confere o login em index.ts.
+[functions.equipe-convidar]
+verify_jwt = false
