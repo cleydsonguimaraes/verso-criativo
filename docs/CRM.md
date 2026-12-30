@@ -1,6 +1,6 @@
-# CRM (/admin)
+# CRM (/bastidores)
 
-Página estática em `admin/`, no mesmo domínio do site. Entra com o login do Supabase e lê os dados direto do banco.
+Página estática em `bastidores/`, no mesmo domínio do site. O endereço é o nome da pasta, escolhido para não ser um dos que robôs costumam tentar (`/admin`, `/painel`, `/login`). Não crie link para ele no site. Entra com o login do Supabase e lê os dados direto do banco.
 
 - **Comissões:** recebido, a receber, próximas faturas, vendas e última atualização da Shopee e do Mercado Livre.
 - **Equipe:** só o administrador principal vê. Dá acesso, gera link de nova senha e tira acesso.

@@ -1,4 +1,4 @@
--- Tela Equipe do /admin: a pessoa principal dá e tira o acesso das outras.
+-- Tela Equipe do CRM: a pessoa principal dá e tira o acesso das outras.
 alter table public.administradores
   add column nome text not null default '',
   -- Só quem é principal gerencia a equipe, e ninguém tira o acesso dele.
