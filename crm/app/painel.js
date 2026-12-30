@@ -1,6 +1,7 @@
 // Entrada do CRM: login, convite e troca de abas.
 import * as api from "./api.js";
 import * as assinaturas from "./assinaturas.js";
+import * as clientes from "./clientes.js";
 import * as comissoes from "./comissoes.js";
 import * as custos from "./custos.js";
 import * as equipe from "./equipe.js";
@@ -9,7 +10,7 @@ import * as produtos from "./produtos.js";
 import { $, NIVEIS, aoEnviar, tentar } from "./tela.js";
 import * as vendas from "./vendas.js";
 
-const TELAS = { vendas, produtos, comissoes, custos, assinaturas, mei, equipe };
+const TELAS = { vendas, produtos, clientes, comissoes, custos, assinaturas, mei, equipe };
 
 function mostrarEntrada(formulario, aviso = "") {
   $("painel").hidden = true;

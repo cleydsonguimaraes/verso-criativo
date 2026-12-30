@@ -89,7 +89,7 @@ export async function ler(consulta) {
   }
 }
 
-/** Cria uma linha ou, com `id`, altera a que existe. */
+/** Cria uma linha ou, com `id`, altera a que existe. Devolve a linha gravada. */
 export async function salvar(tabela, valores, id) {
   const linhas = await autenticado(`/rest/v1/${tabela}${id ? `?id=eq.${id}` : ""}`, {
     metodo: id ? "PATCH" : "POST",
@@ -97,6 +97,7 @@ export async function salvar(tabela, valores, id) {
     cabecalhos: { Prefer: "return=representation" },
   });
   if (!linhas.length) throw new Error("Este registro não existe mais. Atualize a página.");
+  return linhas[0];
 }
 
 export const apagar = (tabela, id) => autenticado(`/rest/v1/${tabela}?id=eq.${id}`, { metodo: "DELETE" });

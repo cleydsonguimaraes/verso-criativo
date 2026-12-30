@@ -43,6 +43,7 @@
       <div><p>Loja</p>
         <a href="#vendas">Vendas</a>
         <a href="#produtos">Produtos</a>
+        <a href="#clientes">Clientes</a>
       </div>
       <div><p>Financeiro</p>
         <a href="#comissoes">Comissões</a>
@@ -118,6 +119,17 @@
         </div>
         <p id="produtos-contagem" class="fraco" aria-live="polite"></p>
         <table class="cartoes"><thead><tr><th>Produto</th><th>Categoria</th><th>Situação</th><th class="n">Preço</th><th><span class="oculto">Ações</span></th></tr></thead><tbody id="produtos-lista"></tbody></table>
+      </div>
+    </section>
+
+    <section id="clientes" hidden>
+      <div class="topo"><h1>Clientes</h1><button id="novo-cliente" class="principal editar">Adicionar cliente</button></div>
+      <div id="clientes-resumo" class="resumo"></div>
+      <div class="bloco">
+        <h2>Cadastro</h2>
+        <div class="filtros"><input id="clientes-busca" type="search" placeholder="Buscar nome ou WhatsApp" aria-label="Buscar nome ou WhatsApp"></div>
+        <p id="clientes-contagem" class="fraco" aria-live="polite"></p>
+        <table class="cartoes"><thead><tr><th>Cliente</th><th>WhatsApp</th><th>Compras</th><th class="n">Total</th><th><span class="oculto">Ações</span></th></tr></thead><tbody id="clientes-lista"></tbody></table>
       </div>
     </section>
 
