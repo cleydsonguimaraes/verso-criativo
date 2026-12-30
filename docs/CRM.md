@@ -13,9 +13,11 @@ Página estática em `crm/`, no mesmo domínio do site. O endereço é o nome da
 
 O código fica em `crm/app/`: um arquivo por aba, `tela.js` com as peças comuns e `api.js` com a conversa com o Supabase.
 
-## Comprovantes
+## Comprovantes e DAS
 
 Ficam no armazenamento `comprovantes` do Supabase, que é fechado: só um administrador abre, por um link que vale 1 minuto. Aceita PDF, JPG, PNG e WebP de até 10 MB.
+
+O DAS de cada mês tem dois arquivos: `guia`, o boleto emitido na Receita, que pode entrar antes de pagar, e `comprovante`, que entra com a data do pagamento.
 
 ## Limite do MEI
 

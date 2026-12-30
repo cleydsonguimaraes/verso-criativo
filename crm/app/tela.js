@@ -168,7 +168,7 @@ export function abrirFormulario({ titulo, campos, valores = {}, salvar }) {
 
 export const CAMPO_COMPROVANTE = { nome: "arquivo", rotulo: "Comprovante", tipo: "arquivo", opcional: true, nota: "PDF ou foto, até 10 MB." };
 
-export function verComprovante(caminho) {
+export function verComprovante(caminho, descricao = "Ver comprovante") {
   if (!caminho) return el("span", { className: "fraco" }, "Sem arquivo");
   return botao("Ver", async () => {
     // A aba abre já no clique; depois de esperar o servidor, o navegador bloquearia.
@@ -183,7 +183,7 @@ export function verComprovante(caminho) {
       aba?.close();
       throw e;
     }
-  }, { ariaLabel: "Ver comprovante" });
+  }, { ariaLabel: descricao });
 }
 
 /** Barras de valor por grupo, da maior para a menor. */
