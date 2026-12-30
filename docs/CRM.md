@@ -9,6 +9,7 @@ O menu tem três grupos: Loja, Financeiro e Ajustes.
 | Comissões | Recebido, a receber, faturas, transferências para a empresa | API da Shopee e extensão do Mercado Livre; transferências são registradas na tela |
 | Vendas | Vendas diretas, da loja Shopee e do site | Lançadas na tela |
 | Produtos | Catálogo com preço, foto e situação | Lançados na tela. O site ainda usa `data/produtos.json` |
+| Clientes | Nome, WhatsApp, observações e histórico de compras | Lançados na tela, também ao lançar uma venda |
 | Custos | Materiais e ferramentas, em listas separadas, comprados ou não | Lançados na tela |
 | Assinaturas | Domínio, hospedagem, IAs, com vencimento e pagamentos | Lançadas na tela |
 | MEI | Limite do ano e DAS de cada mês | Soma das vendas e comissões; o DAS é registrado na tela |
@@ -21,6 +22,10 @@ O código fica em `crm/app/`: um arquivo por aba, `tela.js` com as peças comuns
 Ficam no armazenamento `comprovantes` do Supabase, que é fechado: só quem tem acesso ao CRM abre, por um link que vale 1 minuto. Aceita PDF, JPG, PNG e WebP de até 10 MB.
 
 O DAS de cada mês tem dois arquivos: `guia`, o boleto emitido na Receita, que pode entrar antes de pagar, e `comprovante`, que entra com a data do pagamento. O pagamento só pode ser registrado depois que a guia está anexada; o banco também exige isso.
+
+## Vendas, clientes e produtos
+
+A venda aponta para o cliente (`cliente_id`) e para o produto do catálogo (`produto_id`, vazio quando é algo fora do catálogo). O nome do produto fica copiado em `produto`, para a venda antiga não mudar se o catálogo mudar. A coluna `cliente` é de antes do cadastro e não é mais usada.
 
 ## Fotos dos produtos
 

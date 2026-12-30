@@ -114,10 +114,20 @@ export function lerValor(texto) {
   return Number(t);
 }
 
+/** "(81) 98888-7777" vira "5581988887777". */
+export function lerTelefone(texto) {
+  const numeros = texto.replace(/\D/g, "");
+  if (/^[1-9]\d{9,10}$/.test(numeros)) return `55${numeros}`;
+  if (/^55\d{10,11}$/.test(numeros)) return numeros;
+  throw new Error("Escreva o WhatsApp com DDD, como (81) 98888-7777.");
+}
+export const telefone = (numeros) => numeros.replace(/^55(\d{2})(\d{4,5})(\d{4})$/, "($1) $2-$3");
+
 const CAMPOS = {
   texto: (c, valor) => el("input", { value: valor ?? "", maxLength: 200 }),
   link: (c, valor) => el("input", { type: "url", value: valor ?? "", placeholder: "https://", pattern: "https://.*" }),
   valor: (c, valor) => el("input", { value: valor == null ? "" : Number(valor).toLocaleString("pt-BR", { minimumFractionDigits: 2 }), inputMode: "decimal", placeholder: "0,00" }),
+  telefone: (c, valor) => el("input", { type: "tel", value: valor ? telefone(valor) : "", placeholder: "(81) 98888-7777" }),
   numero: (c, valor) => el("input", { type: "number", min: 1, max: c.maximo ?? 1_000_000, value: valor ?? "" }),
   data: (c, valor) => el("input", { type: "date", value: valor ?? "" }),
   sim: (c, valor) => el("input", { type: "checkbox", checked: Boolean(valor) }),
@@ -136,6 +146,7 @@ const CAMPOS = {
 };
 const LER = {
   valor: (e) => (e.value.trim() ? lerValor(e.value) : null),
+  telefone: (e) => (e.value.trim() ? lerTelefone(e.value) : null),
   numero: (e) => (e.value ? Number(e.value) : null),
   data: (e) => e.value || null,
   link: (e) => e.value.trim() || null,
@@ -148,9 +159,10 @@ const LER = {
 /**
  * Abre a janela de cadastro. `campos`: { nome, rotulo, tipo, opcional, opcoes, nota, extra }.
  * Os `extra` ficam recolhidos em "Mais detalhes" e precisam ser opcionais.
+ * `aoMudar` recebe as entradas por nome e a que mudou, para um campo depender do outro.
  * Só fecha quando `salvar` termina bem; o erro aparece na própria janela.
  */
-export function abrirFormulario({ titulo, campos, valores = {}, salvar }) {
+export function abrirFormulario({ titulo, campos, valores = {}, salvar, aoMudar }) {
   const janela = $("formulario");
   const entradas = campos.map((c) => {
     const e = CAMPOS[c.tipo](c, valores[c.nome]);
@@ -174,6 +186,11 @@ export function abrirFormulario({ titulo, campos, valores = {}, salvar }) {
     await salvar(dados);
     janela.close();
   });
+  if (aoMudar) {
+    const porNome = Object.fromEntries(campos.map((c, i) => [c.nome, entradas[i]]));
+    form.addEventListener("input", (evento) => aoMudar(porNome, evento.target));
+    aoMudar(porNome);
+  }
   janela.replaceChildren(form);
   janela.showModal();
 }

@@ -73,6 +73,7 @@ textarea{resize:vertical;width:100%}summary{cursor:pointer}
 .produto{display:flex;gap:12px;align-items:flex-start}
 .produto img,.sem-foto{flex:none;width:56px;height:56px;border-radius:10px;object-fit:cover}
 .sem-foto{display:grid;place-items:center;background:var(--linha);color:var(--texto);font-size:12px;font-weight:400;text-align:center;line-height:1.2}
+.compras{list-style:none;margin:6px 0 0;padding:0;font-weight:400;font-size:14px;display:grid;gap:4px}details p{font-weight:400;font-size:14px;margin-top:6px;white-space:pre-line}td a{color:inherit}
 dl{margin:8px 0 0;font-weight:400;font-size:14px}dt{color:var(--fraco)}dd{margin:0 0 6px}
 dialog form:not([method]){display:grid;gap:14px}dialog summary{font-weight:600}dialog details label{margin-top:14px}dialog label small{font-weight:400}
 .marcar{display:flex;align-items:center;gap:10px}.marcar input{width:22px;min-height:22px;accent-color:var(--marca)}
