@@ -1,0 +1,6 @@
+# Sempre confere se há versão nova, para não misturar arquivos antigos e novos.
+# E não deixa outro site abrir o CRM dentro de uma moldura.
+<IfModule mod_headers.c>
+  Header set Cache-Control "no-cache"
+  Header set X-Frame-Options "DENY"
+</IfModule>
