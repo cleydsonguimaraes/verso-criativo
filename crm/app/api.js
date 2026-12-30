@@ -67,6 +67,7 @@ async function autenticado(caminho, opcoes) {
     return await chamar(caminho, { ...opcoes, token: await tokenValido() });
   } catch (e) {
     if (e.codigo === "42501") throw new Error("Seu acesso não permite fazer isso.");
+    if (e.codigo === "23514") throw new Error("Um dos campos tem um valor que não é aceito. Confira se o valor é maior que zero.");
     if (e.status !== 401) throw e;
     localStorage.removeItem(GUARDADO);
     throw new LoginVencido("Seu login venceu. Entre de novo.");
@@ -100,7 +101,7 @@ export async function salvar(tabela, valores, id) {
 
 export const apagar = (tabela, id) => autenticado(`/rest/v1/${tabela}?id=eq.${id}`, { metodo: "DELETE" });
 
-// Comprovantes: arquivos fechados, que só abrem por um link temporário.
+// Arquivos: `comprovantes` só abre por um link temporário; `produtos` é público.
 
 const TIPOS_DE_ARQUIVO = { "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 export const ARQUIVOS_ACEITOS = Object.keys(TIPOS_DE_ARQUIVO).join(",");
@@ -109,26 +110,53 @@ async function enviarComprovante(arquivo) {
   const extensao = TIPOS_DE_ARQUIVO[arquivo.type];
   if (!extensao) throw new Error("O comprovante precisa ser PDF, JPG, PNG ou WebP.");
   if (arquivo.size > 10 * 1024 * 1024) throw new Error("O comprovante passa de 10 MB. Envie um arquivo menor.");
+  return enviar("comprovantes", arquivo, extensao);
+}
+
+async function enviar(pasta, arquivo, extensao) {
   const caminho = `${crypto.randomUUID()}.${extensao}`;
-  await autenticado(`/storage/v1/object/comprovantes/${caminho}`, { corpo: arquivo });
+  await autenticado(`/storage/v1/object/${pasta}/${caminho}`, { corpo: arquivo });
   return caminho;
 }
 
 // Se falhar, sobra um arquivo sem uso: não vale interromper quem está usando a tela.
-export const apagarComprovante = (caminho) =>
-  autenticado(`/storage/v1/object/comprovantes/${caminho}`, { metodo: "DELETE" }).catch(console.error);
+const apagarDe = (pasta) => (caminho) =>
+  autenticado(`/storage/v1/object/${pasta}/${caminho}`, { metodo: "DELETE" }).catch(console.error);
+export const apagarComprovante = apagarDe("comprovantes");
+export const apagarFoto = apagarDe("produtos");
 
 /** Envia o arquivo novo, se houver, e chama `gravar` com o caminho que deve ficar. */
-export async function comComprovante(arquivo, anterior, gravar) {
+const trocarArquivo = (enviarNovo, apagarAntigo) => async (arquivo, anterior, gravar) => {
   if (!arquivo) return gravar(anterior ?? null);
-  const novo = await enviarComprovante(arquivo);
+  const novo = await enviarNovo(arquivo);
   try {
     await gravar(novo);
   } catch (e) {
-    await apagarComprovante(novo);
+    await apagarAntigo(novo);
     throw e;
   }
-  if (anterior) await apagarComprovante(anterior);
+  if (anterior) await apagarAntigo(anterior);
+};
+export const comComprovante = trocarArquivo(enviarComprovante, apagarComprovante);
+export const comFoto = trocarArquivo(enviarFoto, apagarFoto);
+
+export const FOTOS_ACEITAS = "image/jpeg,image/png,image/webp";
+export const linkDaFoto = (caminho) => `${URL_CRM}/storage/v1/object/public/produtos/${caminho}`;
+
+/** Diminui a foto para o site abrir rápido. Refazer a imagem também tira o local onde ela foi feita. */
+async function enviarFoto(arquivo) {
+  const imagem = await createImageBitmap(arquivo).catch(() => {
+    throw new Error("Não consegui abrir esta foto. Use JPG, PNG ou WebP.");
+  });
+  const escala = Math.min(1, 1200 / Math.max(imagem.width, imagem.height));
+  const tela = document.createElement("canvas");
+  tela.width = Math.max(1, Math.round(imagem.width * escala));
+  tela.height = Math.max(1, Math.round(imagem.height * escala));
+  const pincel = tela.getContext("2d");
+  pincel.fillStyle = "#fff"; // JPG não tem fundo transparente.
+  pincel.fillRect(0, 0, tela.width, tela.height);
+  pincel.drawImage(imagem, 0, 0, tela.width, tela.height);
+  return enviar("produtos", await new Promise((pronto) => tela.toBlob(pronto, "image/jpeg", 0.85)), "jpg");
 }
 
 export async function linkDoComprovante(caminho) {

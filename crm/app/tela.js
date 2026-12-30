@@ -15,6 +15,8 @@ export const mes = (dia) => new Date(`${dia}T12:00:00-03:00`).toLocaleDateString
 /** Hoje em São Paulo, como "2026-12-30". */
 export const hoje = () => new Date().toLocaleDateString("sv-SE", SAO_PAULO);
 
+/** Para buscar sem depender de acento nem de maiúscula. */
+export const semAcento = (t) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 export const NIVEIS = { super: "Super Administrador", administrador: "Administrador", membro: "Membro" };
 export const PLATAFORMAS = { shopee: "Shopee", mercado_livre: "Mercado Livre" };
 
@@ -120,6 +122,9 @@ const CAMPOS = {
   data: (c, valor) => el("input", { type: "date", value: valor ?? "" }),
   sim: (c, valor) => el("input", { type: "checkbox", checked: Boolean(valor) }),
   arquivo: () => el("input", { type: "file", accept: api.ARQUIVOS_ACEITOS }),
+  foto: () => el("input", { type: "file", accept: api.FOTOS_ACEITAS }),
+  longo: (c, valor) => el("textarea", { value: valor ?? "", rows: 3, maxLength: 1000 }),
+  lista: (c, valor) => el("textarea", { value: (valor ?? []).join("\n"), rows: 3, maxLength: 2000 }),
   opcoes: (c, valor) => {
     // Um valor antigo que não está na lista continua aparecendo.
     const opcoes = c.opcoes.map((o) => (Array.isArray(o) ? o : [o, o]));
@@ -136,10 +141,13 @@ const LER = {
   link: (e) => e.value.trim() || null,
   sim: (e) => e.checked,
   arquivo: (e) => e.files[0] ?? null,
+  foto: (e) => e.files[0] ?? null,
+  lista: (e) => e.value.split("\n").map((t) => t.trim()).filter(Boolean),
 };
 
 /**
- * Abre a janela de cadastro. `campos`: { nome, rotulo, tipo, opcional, opcoes, nota }.
+ * Abre a janela de cadastro. `campos`: { nome, rotulo, tipo, opcional, opcoes, nota, extra }.
+ * Os `extra` ficam recolhidos em "Mais detalhes" e precisam ser opcionais.
  * Só fecha quando `salvar` termina bem; o erro aparece na própria janela.
  */
 export function abrirFormulario({ titulo, campos, valores = {}, salvar }) {
@@ -149,11 +157,14 @@ export function abrirFormulario({ titulo, campos, valores = {}, salvar }) {
     e.required = !c.opcional && c.tipo !== "sim";
     return e;
   });
+  const rotulos = campos.map((c, i) => el("label", { className: c.tipo === "sim" ? "marcar" : "" },
+      ...(c.tipo === "sim" ? [entradas[i], c.rotulo] : [c.opcional ? `${c.rotulo} (opcional)` : c.rotulo, entradas[i]]),
+      ...(c.nota ? [el("small", {}, c.nota)] : [])));
+  const extras = rotulos.filter((r, i) => campos[i].extra);
   const form = el("form", {},
     el("h2", {}, titulo),
-    ...campos.map((c, i) => el("label", { className: c.tipo === "sim" ? "marcar" : "" },
-      ...(c.tipo === "sim" ? [entradas[i], c.rotulo] : [c.opcional ? `${c.rotulo} (opcional)` : c.rotulo, entradas[i]]),
-      ...(c.nota ? [el("small", {}, c.nota)] : []))),
+    ...rotulos.filter((r, i) => !campos[i].extra),
+    ...(extras.length ? [el("details", {}, el("summary", {}, "Mais detalhes"), ...extras)] : []),
     el("p", { className: "aviso", role: "alert" }),
     el("div", { className: "acoes" }, el("button", { className: "principal" }, "Salvar"),
       el("button", { type: "button", onclick: () => janela.close() }, "Cancelar")));
