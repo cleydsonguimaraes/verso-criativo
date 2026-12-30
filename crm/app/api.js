@@ -6,17 +6,18 @@ const GUARDADO = "verso-crm-sessao";
 
 const lerSessao = () => JSON.parse(localStorage.getItem(GUARDADO) ?? "null");
 
-async function chamar(caminho, { metodo = "POST", corpo, token } = {}) {
+async function chamar(caminho, { metodo = "POST", corpo, token, cabecalhos } = {}) {
   let resposta;
   try {
     resposta = await fetch(URL_CRM + caminho, {
       method: metodo,
       headers: {
         apikey: CHAVE_PUBLICA,
-        ...(corpo && { "Content-Type": "application/json" }),
+        ...(corpo && { "Content-Type": corpo instanceof Blob ? corpo.type : "application/json" }),
+        ...cabecalhos,
         ...(token && { Authorization: `Bearer ${token}` }),
       },
-      body: corpo && JSON.stringify(corpo),
+      body: corpo instanceof Blob ? corpo : corpo && JSON.stringify(corpo),
     });
   } catch {
     throw new Error("Sem conexão com o CRM. Confira a internet e tente de novo.");
@@ -25,7 +26,7 @@ async function chamar(caminho, { metodo = "POST", corpo, token } = {}) {
   if (!resposta.ok) {
     const erro = new Error(json?.message ?? json?.msg ?? `O CRM respondeu ${resposta.status}.`);
     erro.status = resposta.status;
-    erro.codigo = json?.error_code;
+    erro.codigo = json?.error_code ?? json?.code;
     throw erro;
   }
   return json;
@@ -83,6 +84,54 @@ export async function ler(consulta) {
     linhas.push(...parte);
     if (parte.length < 1000) return linhas;
   }
+}
+
+/** Cria uma linha ou, com `id`, altera a que existe. */
+export async function salvar(tabela, valores, id) {
+  const linhas = await autenticado(`/rest/v1/${tabela}${id ? `?id=eq.${id}` : ""}`, {
+    metodo: id ? "PATCH" : "POST",
+    corpo: valores,
+    cabecalhos: { Prefer: "return=representation" },
+  });
+  if (!linhas.length) throw new Error("Este registro não existe mais. Atualize a página.");
+}
+
+export const apagar = (tabela, id) => autenticado(`/rest/v1/${tabela}?id=eq.${id}`, { metodo: "DELETE" });
+
+// Comprovantes: arquivos fechados, que só abrem por um link temporário.
+
+const TIPOS_DE_ARQUIVO = { "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+export const ARQUIVOS_ACEITOS = Object.keys(TIPOS_DE_ARQUIVO).join(",");
+
+async function enviarComprovante(arquivo) {
+  const extensao = TIPOS_DE_ARQUIVO[arquivo.type];
+  if (!extensao) throw new Error("O comprovante precisa ser PDF, JPG, PNG ou WebP.");
+  if (arquivo.size > 10 * 1024 * 1024) throw new Error("O comprovante passa de 10 MB. Envie um arquivo menor.");
+  const caminho = `${crypto.randomUUID()}.${extensao}`;
+  await autenticado(`/storage/v1/object/comprovantes/${caminho}`, { corpo: arquivo });
+  return caminho;
+}
+
+// Se falhar, sobra um arquivo sem uso: não vale interromper quem está usando a tela.
+export const apagarComprovante = (caminho) =>
+  autenticado(`/storage/v1/object/comprovantes/${caminho}`, { metodo: "DELETE" }).catch(console.error);
+
+/** Envia o arquivo novo, se houver, e chama `gravar` com o caminho que deve ficar. */
+export async function comComprovante(arquivo, anterior, gravar) {
+  if (!arquivo) return gravar(anterior ?? null);
+  const novo = await enviarComprovante(arquivo);
+  try {
+    await gravar(novo);
+  } catch (e) {
+    await apagarComprovante(novo);
+    throw e;
+  }
+  if (anterior) await apagarComprovante(anterior);
+}
+
+export async function linkDoComprovante(caminho) {
+  const { signedURL } = await autenticado(`/storage/v1/object/sign/comprovantes/${caminho}`, { corpo: { expiresIn: 60 } });
+  return `${URL_CRM}/storage/v1${signedURL}`;
 }
 
 export async function entrar(email, senha) {

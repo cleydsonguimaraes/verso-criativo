@@ -9,8 +9,8 @@
 <title>Verso Criativo</title>
 <link rel="icon" href="../assets/img/favicon.ico">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="painel.css">
-<script type="module" src="painel.js"></script>
+<link rel="stylesheet" href="app/painel.css">
+<script type="module" src="app/painel.js"></script>
 </head>
 <body>
 <noscript>Ligue o JavaScript do navegador para usar o CRM.</noscript>
@@ -40,6 +40,10 @@
     <div class="marca"><img src="../bio/logo.png" alt="" width="640" height="488"><span>Verso Criativo<small>CRM</small></span></div>
     <nav aria-label="Áreas do CRM">
       <a href="#comissoes">Comissões</a>
+      <a href="#vendas">Vendas</a>
+      <a href="#custos">Custos</a>
+      <a href="#assinaturas">Assinaturas</a>
+      <a href="#mei">MEI</a>
       <a href="#equipe" id="menu-equipe" hidden>Equipe</a>
     </nav>
     <button id="sair">Sair</button>
@@ -64,21 +68,86 @@
         </div>
       </div>
       <div class="bloco">
-        <h2>Vendas</h2>
+        <div class="topo"><h2>Transferências para a empresa</h2><button id="nova-transferencia" class="principal">Registrar transferência</button></div>
+        <small>As comissões caem na conta de cada afiliado. Registre aqui o que já passou para o caixa da empresa.</small>
+        <div id="transferencias-resumo" class="resumo"></div>
+        <table class="cartoes"><thead><tr><th>Data</th><th>Comissão de</th><th class="n">Valor</th><th>Comprovante</th><th><span class="oculto">Ações</span></th></tr></thead><tbody id="transferencias"></tbody></table>
+      </div>
+      <div class="bloco">
+        <h2>Vendas com comissão</h2>
         <div class="filtros">
           <input id="busca" type="search" placeholder="Buscar produto ou pedido" aria-label="Buscar produto ou pedido">
           <select id="filtro-plataforma" aria-label="Plataforma"><option value="">Shopee e Mercado Livre</option><option value="shopee">Shopee</option><option value="mercado_livre">Mercado Livre</option></select>
           <select id="filtro-status" aria-label="Situação"><option value="">Todas as situações</option><option value="concluido">Concluídas</option><option value="pendente">Pendentes</option><option value="cancelado">Canceladas</option></select>
         </div>
         <p id="contagem" class="fraco" aria-live="polite"></p>
-        <table class="vendas"><thead><tr><th>Data</th><th>Produto</th><th>Plataforma</th><th>Situação</th><th class="n">Venda</th><th class="n">Comissão</th></tr></thead><tbody id="vendas"></tbody></table>
+        <table class="cartoes"><thead><tr><th>Produto</th><th>Data</th><th>Plataforma</th><th>Situação</th><th class="n">Venda</th><th class="n">Comissão</th></tr></thead><tbody id="pedidos"></tbody></table>
         <button id="mais" hidden>Mostrar mais</button>
+      </div>
+    </section>
+
+    <section id="vendas" hidden>
+      <div class="topo"><h1>Vendas da Verso Criativo</h1><button id="nova-venda" class="principal">Lançar venda</button></div>
+      <div id="formas" class="formas" role="group" aria-label="Forma de venda">
+        <button data-forma="diretas">Diretas</button><button data-forma="shopee">Loja Shopee</button><button data-forma="site">Site</button>
+      </div>
+      <div id="vendas-resumo" class="resumo"></div>
+      <div class="bloco">
+        <h2>Lista de vendas</h2>
+        <table class="cartoes"><thead><tr><th>Produto</th><th>Data</th><th>Canal</th><th>Cliente</th><th>Pagamento</th><th>Situação</th><th class="n">Valor</th><th><span class="oculto">Ações</span></th></tr></thead><tbody id="vendas-lista"></tbody></table>
+      </div>
+    </section>
+
+    <section id="custos" hidden>
+      <div class="topo"><h1>Custos de materiais e ferramentas</h1><button id="novo-custo" class="principal">Adicionar item</button></div>
+      <div id="custos-resumo" class="resumo"></div>
+      <div id="custos-tipos" class="formas" role="group" aria-label="Tipo de custo"><button>Materiais</button><button>Ferramentas</button></div>
+      <div class="filtros"><input id="custos-busca" type="search" placeholder="Buscar item" aria-label="Buscar item"></div>
+      <div class="bloco">
+        <h2 id="comprados-titulo"></h2><p id="comprados-total" class="fraco"></p>
+        <table class="cartoes"><thead><tr><th>Item</th><th>Cartão</th><th class="n">Preço</th><th><span class="oculto">Ações</span></th></tr></thead><tbody id="comprados"></tbody></table>
+      </div>
+      <div class="bloco">
+        <h2 id="faltam-titulo"></h2><p id="faltam-total" class="fraco"></p>
+        <table class="cartoes"><thead><tr><th>Item</th><th class="n">Preço</th><th><span class="oculto">Ações</span></th></tr></thead><tbody id="faltam"></tbody></table>
+      </div>
+      <div class="bloco"><h2>Comprado por cartão</h2><small>Materiais e ferramentas juntos.</small><ul id="custos-por-cartao" class="barras"></ul></div>
+    </section>
+
+    <section id="assinaturas" hidden>
+      <div class="topo"><h1>Assinaturas</h1><button id="nova-assinatura" class="principal">Adicionar assinatura</button></div>
+      <p class="fraco">Domínio, hospedagem, IAs e tudo que é cobrado todo mês ou todo ano.</p>
+      <div id="assinaturas-resumo" class="resumo"></div>
+      <div class="bloco">
+        <h2>O que a empresa assina</h2>
+        <table class="cartoes"><thead><tr><th>Assinatura</th><th>Vencimento</th><th class="n">Valor</th><th><span class="oculto">Ações</span></th></tr></thead><tbody id="assinaturas-lista"></tbody></table>
+      </div>
+      <div class="bloco">
+        <h2>Pagamentos feitos</h2>
+        <table class="cartoes"><thead><tr><th>Assinatura</th><th>Pago em</th><th class="n">Valor</th><th>Comprovante</th><th><span class="oculto">Ações</span></th></tr></thead><tbody id="assinaturas-pagamentos"></tbody></table>
+      </div>
+    </section>
+
+    <section id="mei" hidden>
+      <h1>MEI</h1>
+      <div id="mei-resumo" class="resumo"></div>
+      <progress id="mei-barra" max="1" aria-label="Parte do limite já usada"></progress>
+      <div class="bloco">
+        <h2>Receita de <span id="mei-ano"></span></h2>
+        <small>Vendas e comissões pela data do pedido, também as que ainda não foram pagas.</small>
+        <table><thead><tr><th>Origem</th><th>Conta no limite</th><th class="n">Valor</th></tr></thead><tbody id="mei-receitas"></tbody></table>
+      </div>
+      <div class="bloco">
+        <div class="topo"><h2>Pagamentos do DAS</h2><a class="botao" href="https://www8.receita.fazenda.gov.br/SimplesNacional/Aplicacoes/ATSPO/pgmei.app" target="_blank" rel="noopener noreferrer">Emitir DAS na Receita</a></div>
+        <small>Vence no dia 20 do mês seguinte, ou no próximo dia útil.</small>
+        <p id="das-aviso" class="atrasada"></p>
+        <table class="cartoes"><thead><tr><th>Mês</th><th>Vencimento</th><th>Situação</th><th class="n">Valor</th><th>Comprovante</th><th><span class="oculto">Ações</span></th></tr></thead><tbody id="das"></tbody></table>
       </div>
     </section>
 
     <section id="equipe" hidden>
       <h1>Equipe</h1>
-      <p class="fraco">Quem está aqui vê todas as comissões. Só você, como administrador principal, dá ou tira acesso.</p>
+      <p class="fraco">Quem está aqui vê e altera tudo no CRM, menos esta aba. Só você, como administrador principal, dá ou tira acesso.</p>
       <form id="form-convite" class="bloco">
         <h2>Dar acesso a uma pessoa</h2>
         <div class="filtros">
@@ -101,10 +170,11 @@
   </main>
 </div>
 
+<dialog id="formulario"></dialog>
 <dialog id="confirmar">
-  <h2>Tirar o acesso?</h2>
+  <h2 id="confirmar-titulo"></h2>
   <p id="confirmar-texto"></p>
-  <form method="dialog" class="filtros"><button value="nao">Cancelar</button><button value="sim" class="perigo">Tirar acesso</button></form>
+  <form method="dialog" class="acoes"><button value="nao">Cancelar</button><button id="confirmar-sim" value="sim" class="perigo"></button></form>
 </dialog>
 </body>
 </html>

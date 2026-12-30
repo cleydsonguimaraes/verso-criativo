@@ -2,8 +2,24 @@
 
 Página estática em `crm/`, no mesmo domínio do site. O endereço é o nome da pasta. Não crie link para ele no site. Entra com o login do Supabase e lê os dados direto do banco.
 
-- **Comissões:** recebido, a receber, próximas faturas, vendas e última atualização da Shopee e do Mercado Livre.
-- **Equipe:** só o administrador principal vê. Dá acesso, gera link de nova senha e tira acesso.
+| Aba | O que tem | De onde vem |
+|---|---|---|
+| Comissões | Recebido, a receber, faturas, transferências para a empresa | API da Shopee e extensão do Mercado Livre; transferências são registradas na tela |
+| Vendas | Vendas diretas, da loja Shopee e do site | Lançadas na tela |
+| Custos | Materiais e ferramentas, em listas separadas, comprados ou não | Lançados na tela |
+| Assinaturas | Domínio, hospedagem, IAs, com vencimento e pagamentos | Lançadas na tela |
+| MEI | Limite do ano e DAS de cada mês | Soma das vendas e comissões; o DAS é registrado na tela |
+| Equipe | Quem tem acesso | Só o administrador principal vê |
+
+O código fica em `crm/app/`: um arquivo por aba, `tela.js` com as peças comuns e `api.js` com a conversa com o Supabase.
+
+## Comprovantes
+
+Ficam no armazenamento `comprovantes` do Supabase, que é fechado: só um administrador abre, por um link que vale 1 minuto. Aceita PDF, JPG, PNG e WebP de até 10 MB.
+
+## Limite do MEI
+
+Os limites ficam na tabela `mei_anos`, um por ano, e são cadastrados direto no banco. O primeiro ano da tabela é o de abertura, e `primeiro_mes` diz em que mês o DAS começou.
 
 ## Acesso
 

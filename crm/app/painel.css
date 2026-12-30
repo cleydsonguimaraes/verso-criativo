@@ -21,7 +21,7 @@ label{display:grid;gap:4px;font-weight:600}
 .entrada form{display:grid;gap:16px}
 .entrada h1{margin:0;font-size:28px}
 
-.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh;background:linear-gradient(90deg,#0b224c 232px,transparent 232px)}
 aside{background:#0b224c;color:#fff;padding:24px 14px;display:flex;flex-direction:column;gap:20px;position:sticky;top:0;height:100vh}
 .marca{display:flex;align-items:center;gap:12px;padding:0 8px;font-weight:700;line-height:1.2}
 .marca img{width:52px;height:auto;background:#fff;border-radius:12px;padding:4px}
@@ -44,7 +44,10 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
 th{text-align:left;font-size:14px;color:var(--fraco);font-weight:600}
 td,th{padding:10px 12px 10px 0;border-bottom:1px solid var(--linha);vertical-align:top}
 .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding-right:0;padding-left:8px}
-.produto small{display:block;overflow-wrap:anywhere}
+.n+*{padding-left:18px}
+td small{display:block;overflow-wrap:anywhere}td .acoes{justify-content:flex-end}
+td button{min-height:38px;padding:5px 12px;font-size:14px}
+.nome{font-weight:600}.nome small{font-weight:400}.nome a{color:inherit}
 .mes::first-letter{text-transform:uppercase}
 .selo{font-size:14px;font-weight:600}.bom{color:var(--bom)}.espera{color:var(--espera)}.ruim{color:var(--ruim)}
 #mais{margin-top:16px}
@@ -52,21 +55,39 @@ td,th{padding:10px 12px 10px 0;border-bottom:1px solid var(--linha);vertical-ali
 .pessoas li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid var(--linha)}
 .pessoas small{display:block;overflow-wrap:anywhere}.pessoas .selo{margin-left:8px}
 .acoes{display:flex;flex-wrap:wrap;gap:8px}
-dialog{border:0;border-radius:16px;padding:24px;max-width:420px;background:var(--fundo);color:var(--texto)}
+.topo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}.topo h1,.topo h2{margin:0}
+.botao{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--linha);border-radius:10px;background:var(--fundo);color:inherit;font-weight:600;text-decoration:none}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.formas{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.formas [aria-pressed=true]{background:var(--texto);border-color:var(--texto);color:var(--fundo)}
+.barras{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px}
+.barras li{display:grid;grid-template-columns:1fr auto;gap:4px 12px}.barras b{font-variant-numeric:tabular-nums}
+.barras div{grid-column:1/-1;background:var(--linha);border-radius:5px;height:10px;overflow:hidden}.barras i{display:block;height:100%;background:var(--marca)}
+progress{appearance:none;display:block;width:100%;height:14px;border:0;border-radius:7px;overflow:hidden;background:var(--linha)}
+progress::-webkit-progress-bar{background:var(--linha)}progress::-webkit-progress-value{background:var(--marca)}progress::-moz-progress-bar{background:var(--marca)}
+dialog form:not([method]){display:grid;gap:14px}dialog label small{font-weight:400}
+.marcar{display:flex;align-items:center;gap:10px}.marcar input{width:22px;min-height:22px;accent-color:var(--marca)}
+#confirmar .acoes{margin-top:18px}
+dialog{border:0;border-radius:16px;padding:24px;width:min(460px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:var(--fundo);color:var(--texto)}
 dialog::backdrop{background:#0008}
 @media(max-width:860px){
-  .app{display:block}
-  aside{position:static;height:auto;flex-direction:row;align-items:center;gap:8px;padding:10px 12px}
-  .marca span{display:none}.marca{padding:0}.marca img{width:44px}
-  nav{flex-direction:row}
+  .app{display:block;background:none}
+  aside{position:static;height:auto;flex-flow:row wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px}
+  .marca{padding:0}.marca img{width:44px}
+  nav{order:1;flex:1 0 100%;flex-direction:row;overflow-x:auto}nav a{flex:none}
   .app>main{padding-top:24px}.dois{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:600px){
   .bloco{padding:16px}.resumo{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}.resumo b{font-size:23px}
-  .vendas thead{display:none}
-  .vendas tr{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 0;border-bottom:1px solid var(--linha)}
-  .vendas td{border:0;padding:0}
-  .vendas .produto{grid-column:1/-1;grid-row:1;font-weight:600}
-  .vendas td:nth-child(3){text-align:right}.vendas .n{grid-column:2}
-  .vendas .n:nth-child(5)::before{content:"Venda "}.vendas .n:nth-child(6)::before{content:"Comissão "}
+  .cartoes thead{display:none}
+  .cartoes tr{display:grid;gap:4px;padding:14px 0;border-bottom:1px solid var(--linha)}
+  .cartoes td,.cartoes .n+*{border:0;padding:0;display:grid;grid-template-columns:8.5em 1fr;text-align:left}
+  .cartoes td::before{content:attr(data-titulo);color:var(--fraco);font-weight:400}
+  .cartoes td>small{grid-column:2}
+  .cartoes td:empty{display:none}
+  .filtros select{flex:1 1 100%}
+  .cartoes .nome,.cartoes .vazia,.cartoes td:has(>.acoes){display:block}
+  .cartoes .nome::before,.cartoes .vazia::before,.cartoes td:has(>.acoes)::before{content:none}
+  .cartoes td>button{justify-self:start}
+  td .acoes{justify-content:flex-start;margin-top:6px}
 }
