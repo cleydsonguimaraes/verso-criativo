@@ -15,6 +15,7 @@ export const mes = (dia) => new Date(`${dia}T12:00:00-03:00`).toLocaleDateString
 /** Hoje em São Paulo, como "2026-12-30". */
 export const hoje = () => new Date().toLocaleDateString("sv-SE", SAO_PAULO);
 
+export const NIVEIS = { super: "Super Administrador", administrador: "Administrador", membro: "Membro" };
 export const PLATAFORMAS = { shopee: "Shopee", mercado_livre: "Mercado Livre" };
 
 /** Cria um elemento. O texto nunca vira HTML, porque vem de fora. */
@@ -168,7 +169,7 @@ export function abrirFormulario({ titulo, campos, valores = {}, salvar }) {
 
 export const CAMPO_COMPROVANTE = { nome: "arquivo", rotulo: "Comprovante", tipo: "arquivo", opcional: true, nota: "PDF ou foto, até 10 MB." };
 
-export function verComprovante(caminho) {
+export function verComprovante(caminho, descricao = "Ver comprovante") {
   if (!caminho) return el("span", { className: "fraco" }, "Sem arquivo");
   return botao("Ver", async () => {
     // A aba abre já no clique; depois de esperar o servidor, o navegador bloquearia.
@@ -183,7 +184,7 @@ export function verComprovante(caminho) {
       aba?.close();
       throw e;
     }
-  }, { ariaLabel: "Ver comprovante" });
+  }, { ariaLabel: descricao });
 }
 
 /** Barras de valor por grupo, da maior para a menor. */

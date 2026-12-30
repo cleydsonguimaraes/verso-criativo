@@ -15,7 +15,7 @@ o que já foi pago, o que está em revisão e até quando. Não precisa ler essa
 
 ## Instalar
 
-1. Criar o usuário em Supabase → Authentication → Users e incluí-lo na tabela `administradores`.
+1. Criar o usuário em Supabase → Authentication → Users e incluí-lo na tabela `administradores`, com o nível `administrador` ou `super`. O Membro não envia vendas.
 2. Baixar a pasta `extensao-mercado-livre` e descompactar em um lugar fixo do computador.
 3. Em `chrome://extensions`, ligar o **Modo do desenvolvedor** e clicar em **Carregar sem compactação**.
 4. Clicar no ícone da extensão, entrar com o usuário do CRM e usar **Atualizar agora**.

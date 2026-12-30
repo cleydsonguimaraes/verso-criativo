@@ -25,21 +25,43 @@ function competencias({ ano, primeiro_mes }) {
   return meses;
 }
 
-function registrar(competencia, pagamento, ultimoValor) {
+const MANTER = "Escolha um arquivo só se quiser trocar o atual.";
+const CAMPO_VALOR = { nome: "valor", rotulo: "Valor do DAS", tipo: "valor" };
+const CAMPO_GUIA = { ...CAMPO_COMPROVANTE, nome: "arquivoGuia", rotulo: "DAS (boleto)" };
+const CAMPO_DATA = { nome: "pago_em", rotulo: "Data do pagamento", tipo: "data" };
+
+/** Um DAS pode ter dois arquivos: a guia para pagar e o comprovante de pago. */
+function abrirDas(titulo, competencia, das, campos, valores) {
   abrirFormulario({
-    titulo: `DAS de ${mes(competencia)}`,
-    campos: [
-      { nome: "valor", rotulo: "Valor pago", tipo: "valor" },
-      { nome: "pago_em", rotulo: "Data do pagamento", tipo: "data" },
-      { ...CAMPO_COMPROVANTE, nota: pagamento?.comprovante ? "Escolha um arquivo só se quiser trocar o atual." : CAMPO_COMPROVANTE.nota },
-    ],
-    valores: pagamento ?? { valor: ultimoValor },
-    salvar: async ({ arquivo, ...dados }) => {
-      await api.comComprovante(arquivo, pagamento?.comprovante, (comprovante) =>
-        api.salvar("pagamentos", { ...dados, tipo: "das", competencia, comprovante }, pagamento?.id));
+    titulo: `${titulo} de ${mes(competencia)}`,
+    campos,
+    valores,
+    salvar: async ({ arquivo, arquivoGuia, ...dados }) => {
+      await api.comComprovante(arquivoGuia, das?.guia, (guia) =>
+        api.comComprovante(arquivo, das?.comprovante, (comprovante) =>
+          api.salvar("pagamentos", { ...dados, tipo: "das", competencia, guia, comprovante }, das?.id)));
       await carregar();
     },
   });
+}
+
+const adicionar = (competencia, ultimoValor) =>
+  abrirDas("DAS", competencia, null, [CAMPO_VALOR, { ...CAMPO_GUIA, opcional: false }], { valor: ultimoValor });
+
+const pagar = (competencia, das) =>
+  abrirDas("Pagamento do DAS", competencia, das, [{ ...CAMPO_VALOR, rotulo: "Valor pago" }, CAMPO_DATA, CAMPO_COMPROVANTE], { valor: das.valor });
+
+const editar = (competencia, das) => abrirDas("DAS", competencia, das, [
+  CAMPO_VALOR,
+  das.guia ? { ...CAMPO_GUIA, nota: MANTER } : { ...CAMPO_GUIA, opcional: false },
+  ...(das.pago_em ? [CAMPO_DATA, { ...CAMPO_COMPROVANTE, nota: das.comprovante ? MANTER : CAMPO_COMPROVANTE.nota }] : []),
+], das);
+
+async function excluir(competencia, das) {
+  if (!(await confirmar("Excluir o DAS?", `DAS de ${mes(competencia)}, ${reais(das.valor)}. Os arquivos também são apagados.`, "Excluir"))) return;
+  await api.apagar("pagamentos", das.id);
+  for (const arquivo of [das.guia, das.comprovante]) if (arquivo) await api.apagarComprovante(arquivo);
+  await carregar();
 }
 
 function mostrarLimite(anos, receitas) {
@@ -64,35 +86,36 @@ function mostrarLimite(anos, receitas) {
   );
 }
 
-function mostrarDas(anos, pagamentos) {
-  const porMes = Object.fromEntries(pagamentos.map((p) => [p.competencia, p]));
+function mostrarDas(anos, lista) {
+  const porMes = Object.fromEntries(lista.map((d) => [d.competencia, d]));
   const meses = anos.length ? competencias(anos[0]) : [];
-  const faltam = meses.filter((c) => !porMes[c] && vencimento(c) < hoje());
+  const faltam = meses.filter((c) => !porMes[c]?.pago_em && vencimento(c) < hoje());
+  const ultimoValor = lista[0]?.valor;
   $("das-aviso").textContent = faltam.length ? `${contar(faltam.length, "mês vencido sem pagamento registrado", "meses vencidos sem pagamento registrado")} aqui.` : "";
   preencher("das", meses.map((c) => {
-    const p = porMes[c];
+    const das = porMes[c];
     const vence = vencimento(c);
+    const situacao = das?.pago_em ? selo(`Pago em ${data(das.pago_em)}`, "bom")
+      : vence < hoje() ? selo("Falta registrar", "ruim") : selo("A vencer", "espera");
     return linha(
-      el("td", { className: "nome mes" }, mes(c)), data(vence),
-      p ? selo(`Pago em ${data(p.pago_em)}`, "bom") : vence < hoje() ? selo("Falta registrar", "ruim") : selo("A vencer", "espera"),
-      numero(p ? reais(p.valor) : ""), p ? verComprovante(p.comprovante) : "",
-      p ? acoes(botao("Editar", () => registrar(c, p)), botao("Excluir", async () => {
-        if (!(await confirmar("Excluir o pagamento?", `DAS de ${mes(c)}, ${reais(p.valor)}. O comprovante também é apagado.`, "Excluir"))) return;
-        await api.apagar("pagamentos", p.id);
-        if (p.comprovante) await api.apagarComprovante(p.comprovante);
-        await carregar();
-      }, { className: "perigo" }))
-        : acoes(botao("Registrar pagamento", () => registrar(c, null, pagamentos[0]?.valor))),
+      el("td", { className: "nome mes" }, mes(c)), data(vence), situacao, numero(das ? reais(das.valor) : ""),
+      das ? verComprovante(das.guia, "Ver DAS") : botao("Adicionar", () => adicionar(c, ultimoValor), { className: "editar", ariaLabel: `Adicionar DAS de ${mes(c)}` }),
+      das?.pago_em ? verComprovante(das.comprovante) : "",
+      acoes(
+        // O banco também recusa pagamento sem o DAS anexado (das_exige_guia).
+        ...(das?.guia && !das.pago_em ? [botao("Registrar pagamento", () => pagar(c, das))] : []),
+        ...(das ? [botao("Editar", () => editar(c, das)), botao("Excluir", () => excluir(c, das), { className: "perigo" })] : []),
+      ),
     );
   }), "Cadastre o ano de abertura do MEI para ver os meses.");
 }
 
 export async function carregar() {
-  const [anos, receitas, pagamentos] = await Promise.all([
+  const [anos, receitas, das] = await Promise.all([
     api.ler("mei_anos?select=*&order=ano"),
     api.ler("mei_receitas?select=*&order=ano,origem.desc"),
     api.ler("pagamentos?select=*&tipo=eq.das&order=competencia.desc"),
   ]);
   mostrarLimite(anos, receitas);
-  mostrarDas(anos, pagamentos);
+  mostrarDas(anos, das);
 }
