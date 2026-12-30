@@ -44,7 +44,7 @@ function editar(produto) {
 function definirPreco(produto) {
   abrirFormulario({
     titulo: produto.nome,
-    campos: [{ ...CAMPO_PRECO, nota: produto.unidade ? `O preço é por: ${produto.unidade}.` : "" }],
+    campos: [{ ...CAMPO_PRECO, nota: produto.unidade ? `Como é vendido: ${produto.unidade}.` : "" }],
     salvar: async (dados) => {
       await api.salvar("produtos", dados, produto.id);
       await carregar();
