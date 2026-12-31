@@ -11,7 +11,7 @@ O menu tem três grupos: Loja, Financeiro e Ajustes.
 | Produtos | Catálogo com preço, foto e situação | Lançados na tela. O site ainda usa `data/produtos.json` |
 | Clientes | Nome, WhatsApp, observações e histórico de compras | Lançados na tela, também ao lançar uma venda |
 | Custos | Materiais e ferramentas, em listas separadas, comprados ou não | Lançados na tela |
-| Assinaturas | Domínio, hospedagem, IAs, com vencimento, parcelas, duração, cartão e pagamentos | Lançadas na tela |
+| Assinaturas | Domínio, hospedagem, IAs, com as parcelas, o cartão e o comprovante de cada uma | Lançadas na tela |
 | MEI | Limite do ano e DAS de cada mês | Soma das vendas e comissões; o DAS é registrado na tela |
 | Equipe | Quem tem acesso | Só o Super Administrador vê |
 
@@ -25,9 +25,9 @@ O DAS de cada mês tem dois arquivos: `guia`, o boleto emitido na Receita, que p
 
 ## Assinaturas
 
-Há dois tipos. A que renova (`periodo` mensal ou anual) anda para o próximo vencimento a cada pagamento. A de prazo fechado tem `inicio`, `duracao_meses` e `parcelas`: cada pagamento é uma parcela, na ordem da data em que foi pago, e a contagem (2/6) sai da quantidade de pagamentos. Pagar à vista é uma parcela só.
+O banco guarda a assinatura (`primeiro_vencimento`, `periodo` e, se for parcelada, `parcelas`) e os pagamentos. As parcelas em aberto não são gravadas: `parcelas.js` calcula as datas, e o pagamento diz qual delas pagou em `vencimento`. A que renova mostra até dezembro do ano da primeira parcela em aberto. Teste: `node --test`.
 
-Os cartões ficam em `cartoes`, só com nome, bandeira e os 4 números finais. O número completo nunca é guardado.
+O cartão da assinatura vale para as parcelas em aberto e é copiado para o pagamento, que pode ter outro. Só entram os 4 números finais.
 
 ## Vendas, clientes e produtos
 
