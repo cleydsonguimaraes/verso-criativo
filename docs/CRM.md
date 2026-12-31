@@ -11,7 +11,7 @@ O menu tem três grupos: Loja, Financeiro e Ajustes.
 | Produtos | Catálogo com preço, foto e situação | Lançados na tela. O site ainda usa `data/produtos.json` |
 | Clientes | Nome, WhatsApp, observações e histórico de compras | Lançados na tela, também ao lançar uma venda |
 | Custos | Materiais e ferramentas, em listas separadas, comprados ou não | Lançados na tela |
-| Assinaturas | Domínio, hospedagem, IAs, com vencimento e pagamentos | Lançadas na tela |
+| Assinaturas | Domínio, hospedagem, IAs, com vencimento, parcelas, duração, cartão e pagamentos | Lançadas na tela |
 | MEI | Limite do ano e DAS de cada mês | Soma das vendas e comissões; o DAS é registrado na tela |
 | Equipe | Quem tem acesso | Só o Super Administrador vê |
 
@@ -22,6 +22,12 @@ O código fica em `crm/app/`: um arquivo por aba, `tela.js` com as peças comuns
 Ficam no armazenamento `comprovantes` do Supabase, que é fechado: só quem tem acesso ao CRM abre, por um link que vale 1 minuto. Aceita PDF, JPG, PNG e WebP de até 10 MB.
 
 O DAS de cada mês tem dois arquivos: `guia`, o boleto emitido na Receita, que pode entrar antes de pagar, e `comprovante`, que entra com a data do pagamento. O pagamento só pode ser registrado depois que a guia está anexada; o banco também exige isso.
+
+## Assinaturas
+
+Há dois tipos. A que renova (`periodo` mensal ou anual) anda para o próximo vencimento a cada pagamento. A de prazo fechado tem `inicio`, `duracao_meses` e `parcelas`: cada pagamento é uma parcela, na ordem da data em que foi pago, e a contagem (2/6) sai da quantidade de pagamentos. Pagar à vista é uma parcela só.
+
+Os cartões ficam em `cartoes`, só com nome, bandeira e os 4 números finais. O número completo nunca é guardado.
 
 ## Vendas, clientes e produtos
 

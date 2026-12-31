@@ -129,6 +129,7 @@ const CAMPOS = {
   valor: (c, valor) => el("input", { value: valor == null ? "" : Number(valor).toLocaleString("pt-BR", { minimumFractionDigits: 2 }), inputMode: "decimal", placeholder: "0,00" }),
   telefone: (c, valor) => el("input", { type: "tel", value: valor ? telefone(valor) : "", placeholder: "(81) 98888-7777" }),
   numero: (c, valor) => el("input", { type: "number", min: 1, max: c.maximo ?? 1_000_000, value: valor ?? "" }),
+  digitos: (c, valor) => el("input", { value: valor ?? "", inputMode: "numeric", maxLength: c.quantos, pattern: `[0-9]{${c.quantos}}`, title: `${c.quantos} números`, autocomplete: "off" }),
   data: (c, valor) => el("input", { type: "date", value: valor ?? "" }),
   sim: (c, valor) => el("input", { type: "checkbox", checked: Boolean(valor) }),
   arquivo: () => el("input", { type: "file", accept: api.ARQUIVOS_ACEITOS }),
@@ -194,6 +195,13 @@ export function abrirFormulario({ titulo, campos, valores = {}, salvar, aoMudar 
   janela.replaceChildren(form);
   janela.showModal();
 }
+
+/** Para usar em `aoMudar`: um campo escondido fica desligado, para não travar o envio. */
+export const mostrarCampo = (entrada, sim, obrigatorio = true) => {
+  entrada.closest("label").hidden = !sim;
+  entrada.disabled = !sim;
+  entrada.required = sim && obrigatorio;
+};
 
 export const CAMPO_COMPROVANTE = { nome: "arquivo", rotulo: "Comprovante", tipo: "arquivo", opcional: true, nota: "PDF ou foto, até 10 MB." };
 
