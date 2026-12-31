@@ -25,9 +25,12 @@ O DAS de cada mês tem dois arquivos: `guia`, o boleto emitido na Receita, que p
 
 ## Assinaturas
 
-O banco guarda a assinatura (`primeiro_vencimento`, `periodo` e `ultimo_vencimento` ou, se for parcelada, `parcelas`) e os pagamentos. As parcelas em aberto não são gravadas: `parcelas.js` calcula as datas, e o pagamento diz qual delas pagou em `vencimento`. Para a que renova continuar, aumente o último vencimento. Teste: `node --test`.
+Há dois tipos, na mesma tabela `assinaturas`:
 
-O cartão da assinatura vale para as parcelas em aberto e é copiado para o pagamento, que pode ter outro. Só entram os 4 números finais.
+- **Recorrência** (`parcelas` vazio): tem uma parcela por mês ou ano, do `primeiro_vencimento` ao `ultimo_vencimento`, cada uma com o seu pagamento e comprovante. As que estão em aberto não são gravadas: `parcelas.js` calcula as datas, e o pagamento diz qual delas pagou em `vencimento`. Para continuar, aumente o último vencimento.
+- **Compra** (`parcelas` preenchido, 1 é à vista): `valor` é o total e `primeiro_vencimento` é a data de aquisição. Tem um pagamento só, e aparece como paga quando ele tem comprovante.
+
+O cartão da recorrência vale para as parcelas em aberto e é copiado para o pagamento, que pode ter outro. Só entram os 4 números finais. Teste: `node --test`.
 
 ## Vendas, clientes e produtos
 
