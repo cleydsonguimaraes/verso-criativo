@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { vencimentos } from "../crm/app/parcelas.js";
 
-test("parcelada: dia 31 cabe nos meses curtos e passa de ano", () => {
-  assert.deepEqual(vencimentos({ primeiro_vencimento: "2026-10-31", periodo: "mensal", parcelas: 5 }),
+test("dia 31 cabe nos meses curtos e passa de ano", () => {
+  assert.deepEqual(vencimentos({ primeiro_vencimento: "2026-10-31", ultimo_vencimento: "2027-02-28", periodo: "mensal" }),
     ["2026-10-31", "2026-11-30", "2026-12-31", "2027-01-31", "2027-02-28"]);
 });
 

@@ -77,7 +77,8 @@ textarea{resize:vertical;width:100%}summary{cursor:pointer}
 .assinatura{padding:0 22px;margin-top:12px}.assinatura[open]{padding-bottom:22px}
 .assinatura summary{display:grid;grid-template-columns:1em 2fr 1fr 1.6fr 1.6fr;gap:4px 12px;padding:18px 0;align-items:baseline}
 .assinatura summary::before{content:"▸"}.assinatura[open] summary::before{content:"▾"}
-.assinatura .topo{margin-top:14px}
+.assinatura>.acoes{margin-top:14px;justify-content:flex-end}
+.assinatura dl{display:grid;grid-template-columns:auto 1fr;gap:10px 22px;align-items:baseline;font-size:15px}.assinatura dd{margin:0}
 dl{margin:8px 0 0;font-weight:400;font-size:14px}dt{color:var(--fraco)}dd{margin:0 0 6px}
 dialog form:not([method]){display:grid;gap:14px}dialog summary{font-weight:600}dialog details label{margin-top:14px}dialog label small{font-weight:400}
 .marcar{display:flex;align-items:center;gap:10px}.marcar input{width:22px;min-height:22px;accent-color:var(--marca)}
