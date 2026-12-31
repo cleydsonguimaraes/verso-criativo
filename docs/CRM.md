@@ -25,7 +25,7 @@ O DAS de cada mês tem dois arquivos: `guia`, o boleto emitido na Receita, que p
 
 ## Assinaturas
 
-O banco guarda a assinatura (`primeiro_vencimento`, `periodo` e, se for parcelada, `parcelas`) e os pagamentos. As parcelas em aberto não são gravadas: `parcelas.js` calcula as datas, e o pagamento diz qual delas pagou em `vencimento`. A que renova mostra até dezembro do ano da primeira parcela em aberto. Teste: `node --test`.
+O banco guarda a assinatura (`primeiro_vencimento`, `periodo` e `ultimo_vencimento` ou, se for parcelada, `parcelas`) e os pagamentos. As parcelas em aberto não são gravadas: `parcelas.js` calcula as datas, e o pagamento diz qual delas pagou em `vencimento`. Para a que renova continuar, aumente o último vencimento. Teste: `node --test`.
 
 O cartão da assinatura vale para as parcelas em aberto e é copiado para o pagamento, que pode ter outro. Só entram os 4 números finais.
 

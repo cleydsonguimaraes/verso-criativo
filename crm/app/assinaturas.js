@@ -32,6 +32,7 @@ function editar(a) {
       { nome: "parcelas", rotulo: "Quantidade de parcelas", tipo: "numero", maximo: 120 },
       { nome: "valor", rotulo: "Valor de cada cobrança", tipo: "valor" },
       { nome: "primeiro_vencimento", rotulo: "Primeiro vencimento", tipo: "data" },
+      { nome: "ultimo_vencimento", rotulo: "Último vencimento", tipo: "data", nota: "Todas as parcelas até esta data são criadas sozinhas." },
       { nome: "duracao_meses", rotulo: "Duração", tipo: "opcoes", opcional: true, opcoes: [1, 3, 6, 12, 24, 36, 48, 60, 120].map((m) => [String(m), duracao(m)]) },
       ...CAMPOS_CARTAO,
       ...(a ? [{ nome: "ativa", rotulo: "Continua ativa", tipo: "sim" }] : []),
@@ -41,6 +42,7 @@ function editar(a) {
       const parcelada = campo.periodo.value === "parcelas";
       mostrarCampo(campo.parcelas, parcelada, true);
       mostrarCampo(campo.duracao_meses, parcelada, false);
+      mostrarCampo(campo.ultimo_vencimento, !parcelada, true);
     },
     salvar: async (dados) => {
       const parcelada = dados.periodo === "parcelas";
@@ -48,11 +50,12 @@ function editar(a) {
         ...dados,
         periodo: parcelada ? "mensal" : dados.periodo,
         parcelas: parcelada ? dados.parcelas : null,
+        ultimo_vencimento: parcelada ? null : dados.ultimo_vencimento,
         duracao_meses: (parcelada && dados.duracao_meses) || null,
       };
-      const pagos = a?.pagos.map((p) => p.vencimento) ?? [];
-      const datas = vencimentos(nova, pagos, hoje());
-      if (pagos.some((dia) => !datas.includes(dia))) {
+      const datas = vencimentos(nova);
+      if (!datas.length) throw new Error("O último vencimento está antes do primeiro.");
+      if (a?.pagos.some((p) => !datas.includes(p.vencimento))) {
         throw new Error("Com esta mudança, uma parcela já paga sairia da lista. Exclua o pagamento dela antes.");
       }
       await api.salvar("assinaturas", nova, a?.id);
@@ -93,12 +96,9 @@ async function excluir(a) {
   await carregar();
 }
 
-/** As parcelas da assinatura. Na que renova, a contagem recomeça a cada ano. */
 function parcelasDe(a) {
   const pagoEm = Object.fromEntries(a.pagos.map((p) => [p.vencimento, p]));
-  const datas = vencimentos(a, Object.keys(pagoEm), hoje());
-  const grupo = (dia) => (a.parcelas ? datas : datas.filter((d) => d.slice(0, 4) === dia.slice(0, 4)));
-  return datas.map((dia) => ({ dia, pago: pagoEm[dia], numero: `${grupo(dia).indexOf(dia) + 1}/${grupo(dia).length}`, grupo: grupo(dia) }))
+  return vencimentos(a).map((dia, i, datas) => ({ dia, pago: pagoEm[dia], numero: `${i + 1}/${datas.length}` }))
     .filter((p) => a.ativa || p.pago);
 }
 
@@ -116,12 +116,11 @@ function linhaDaParcela(a, { dia, pago, numero: n }) {
 
 function bloco(a) {
   const { proxima } = a;
-  const doGrupo = (proxima ?? a.lista.at(-1))?.grupo ?? [];
-  const pagas = a.lista.filter((p) => p.pago && doGrupo.includes(p.dia)).length;
+  const total = a.lista.length;
   return el("details", { id: `assinatura-${a.id}`, className: "bloco assinatura" },
     el("summary", {},
       el("b", {}, a.nome),
-      el("span", {}, `${pagas}/${doGrupo.length} ${doGrupo.length === 1 ? "paga" : "pagas"}`),
+      el("span", {}, `${a.pagos.length}/${total} ${total === 1 ? "paga" : "pagas"}`),
       !a.ativa ? selo("Encerrada", "fraco") : !proxima ? selo("Tudo pago", "bom")
         : proxima.dia < hoje() ? selo(`Venceu em ${data(proxima.dia)}`, "ruim") : el("span", {}, `Vence em ${data(proxima.dia)}`),
       el("span", {}, valorDe(a))),
