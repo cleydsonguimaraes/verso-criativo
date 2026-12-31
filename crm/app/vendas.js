@@ -2,7 +2,7 @@
 import * as api from "./api.js";
 import { CAMPO_WHATSAPP, salvarCliente } from "./clientes.js";
 import {
-  $, abrirFormulario, acoes, botao, cartao, confirmar, contar, data, el, hoje, linha, numero, preencher, reais, selo, somar,
+  $, abrirFormulario, acoes, botao, cartao, confirmar, contar, data, el, hoje, linha, mostrarCampo, numero, preencher, reais, selo, somar,
 } from "./tela.js";
 
 const FORMAS = {
@@ -35,11 +35,6 @@ function campos(venda) {
     { nome: "pago", rotulo: "Já foi pago", tipo: "sim" },
   ];
 }
-
-const mostrarCampo = (entrada, sim, obrigatorio) => {
-  entrada.closest("label").hidden = !sim;
-  entrada.required = sim && obrigatorio;
-};
 
 /** Mostra só os campos que valem para a escolha e sugere o valor pelo preço do catálogo. */
 function ajustar() {
